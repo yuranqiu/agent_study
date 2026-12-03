@@ -1,6 +1,6 @@
 # U41 · Agent 全栈项目学习路线（Project-Driven Learning Path）
 
-> **核心问题**：学完所有概念单元后，怎么"按项目学"——把分散的概念整合成可展示的端到端项目？哪些项目既能深度整合多个概念，又能在简历 / 面试中展示？
+> **核心问题** · 怎么把分散的概念整合成可以复现、评估和讲解的端到端项目？可以在入门阶段就从项目切入。
 > **预计学时**：60-100h
 > **对应 Phase**：Phase 3（项目实战）
 > **状态**：跨单元整合（参考 [datawhalechina/hello-agents](https://github.com/datawhalechina/hello-agents) 16 章 + [all-in-rag](https://github.com/datawhalechina/all-in-rag) 10 章结构）
@@ -25,28 +25,23 @@
 
 ### 项目 1：ReAct 智能体原型（入门）
 
-**对应单元**：U1 / U3 / U5 / U6 / U-DL
+**对应单元**：U1 / U3 / U5 / U6 / U-DL，检索参考 U2 / U4，回归验收参考 U10 / U12。
 
-**目标**：用 150 行 Python 从零实现一个 ReAct agent
+**本仓库起点** · 跑通校图书馆借阅规则助手，用三个工具从问题找到规则、计算借期，并引用来源。沿 Phase 1 完成一条独立规则扩展和回归用例。 [项目实现与验收](../../projects/react-agent/README.md) · [Phase 1 路线](../../roadmap/phase-1-fundamentals.md)
 
-**功能**：
-- 至少 3 个 tool（天气 / 搜索 / 计算器）
-- Tool Calling 通过 OpenAI Functions/Tools
-- ReAct 循环可配置 max_iterations（10 步后停）
-- 输出 trace log（每步 Thought/Action/Observation）
-- 流式输出
+**进阶练习** · 换成支持 Function Calling 的真实模型，回放相同问题，记录工具选择与结果差异。继续尝试流式输出、异步工具调度或不同模型提供商。 [在线接入](../../projects/react-agent/README.md#可选接入真实模型)
 
-**时间**：20-30h
+**验收标准** · 能跑通三工具依赖链，能说明缺资料、参数错误和超过轮次上限时的行为，并能复现扩展前后的测试结果。
 
 **参考**：[datawhale/hello-agents 第四章 智能体经典范式构建](https://github.com/datawhalechina/hello-agents)
-
-**评估标准**：能调通 3 个 tool 完整调用链 + 跑 10 个测试 query 100% 成功
 
 ---
 
 ### 项目 2：RAG 知识库助手（核心）
 
 **对应单元**：U2 / U4 / U8 / U15 / U16 / U19 / U22 / U31
+
+**本仓库起点** · 用 P1 的 JSON 规则和 Markdown 手册比较 BM25、向量与混合检索。核对引用，记录别名漏检和资料不足的行为。 [P2 · 运行与验收](../../projects/rag-assistant/README.md)
 
 **目标**：构建一个生产级 RAG 系统，支持 PDF / Markdown / Notion 多源
 
@@ -75,6 +70,8 @@
 
 **对应单元**：U9 / U11 / U13 / U22 / U31 / U36
 
+**本仓库起点** · 用 LangGraph 跑研究、写作和审校三个角色，观察证据和修订意见怎样在共享状态中交接。 [P3 · 运行与验收](../../projects/multi-agent/README.md)
+
 **目标**：用 LangGraph / CrewAI / AutoGen 实现 multi-agent 协作
 
 **功能**：
@@ -99,6 +96,8 @@
 
 **对应单元**：U17 / U20 / U25 / U29 / U34
 
+**本仓库起点** · 用 Playwright 在实际 Chromium 中截图和回放校内自助台。坐标漂移时停止，演练登记在获得确认后继续。 [P4 · 运行与验收](../../projects/gui-agent/README.md)
+
 **目标**：实现一个能操作浏览器 / 桌面应用的 agent
 
 **功能**：
@@ -120,6 +119,8 @@
 ### 项目 5：Reasoning + Tool Use Agent（推理核心）
 
 **对应单元**：U24 / U6 / U7 / U9 / U28
+
+**本仓库起点** · 用借期比较题练习路由、工具回填和多样本投票。先用本地模型复现分歧，再用可选的 OpenAI 接入比对实际用量。 [P5 · 运行与验收](../../projects/reasoning-tools/README.md)
 
 **目标**：实现一个能用 Reasoning Model 调工具的 agent
 
@@ -144,6 +145,8 @@
 ### 项目 6：Long-Running Agent + Loop Engineering（深度）
 
 **对应单元**：U21 / U22 / U23 / U27 / U29 / U33 / U37 / U40
+
+**本仓库起点** · 用 SQLite 在进程之间保存任务，逐步运行起草、审校、人工审批和最终验证，重现错误草稿退回与恢复。 [P6 · 运行与验收](../../projects/long-running/README.md)
 
 **目标**：实现一个能跨 session 持续工作的 long-running agent
 

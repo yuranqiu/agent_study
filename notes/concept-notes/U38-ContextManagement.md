@@ -24,11 +24,7 @@
 - 一个 codebase exploration：可能 50+ 文件 = 100k+ tokens
 - 一个 50 轮对话：轻松 200k+ tokens
 
-**Performance 怎么衰减**：
-- 0-30% 占用：最佳
-- 30-60%：略下降
-- 60-90%：明显下降（开始"忘"早期指令）
-- 90%+：容易 confused
+**怎样判断衰减**：标称窗口是容量上限，不是质量曲线。用同一模型、任务和输入版式，比较不同长度与证据位置下的准确率、首 token 延迟和成本；没有跨场景通用的占用百分比。
 
 ---
 
@@ -98,7 +94,7 @@ When compacting, always preserve:
 - 关键设计决策
 ```
 
-**OpenAI 也有类似**：`compact` 在 response 中用 `<system>...</system>` 注入总结。
+跨 SDK 的压缩接口、返回格式和可恢复字段以对应文档为准。回放时保留任务 ID、原始证据引用和未决动作。
 
 ### 2.5 /btw：side questions
 
@@ -164,7 +160,8 @@ def sliding_window_with_summary(messages, window_size=20, summary_budget=2000):
     recent = messages[-window_size:]
     
     return [
-        {"role": "system", "content": f"Earlier summary: {early_summary}"},
+        messages[0],  # 保留应用持有的系统约束
+        {"role": "user", "content": f"待核对的历史摘要：{early_summary}"},
         *recent,
     ]
 ```
@@ -257,10 +254,12 @@ When exploring a codebase:
 
 ```python
 # CLAUDE.md 的方式
-# 只在 LLM 询问特定文件时才让 tool 读
+# 按需读取授权资料。虚构校图书馆规则在加载时登记到规则表。
 @tool
-def read_file(path: str):
-    return open(path).read()  # LLM 主动调用
+def read_rule(source_id: str):
+    if source_id not in visible_rules:
+        raise ValueError("规则不可用")
+    return visible_rules[source_id]
 ```
 
 ### 4.4 Selective Compaction
@@ -290,9 +289,9 @@ class ContextBudgetManager:
     def __init__(self, max_tokens=100_000):
         self.max = max_tokens
         self.used = 0
-    
-    def add(self, content: str, priority: int = 5):
-        """priority 1 (highest) to 10 (lowest)"""
+        self.contents = []
+
+    def add(self, content: str):
         tokens = count_tokens(content)
         if self.used + tokens > self.max:
             # 触发 compaction
@@ -303,6 +302,7 @@ class ContextBudgetManager:
                 f"Can't fit {tokens} tokens, only {self.max - self.used} available"
             )
         
+        self.contents.append(content)
         self.used += tokens
         return content
     
@@ -316,22 +316,11 @@ class ContextBudgetManager:
 
 ---
 
-## 6. Context Window 性能曲线
+## 6. 用实测设定 Context 预算
 
-**经验数据**（来自社区测试）：
+用同一批有答案、无资料和等待审批的样本，分别在短上下文、长上下文和摘要重开后复跑。每次固定模型与任务，把证据放在不同位置。报告引用正确率、批准/任务状态是否保留、TTFT 和成本；摘要后按 ID 回读重要规则和未决事项。
 
-| Context 占用 | 性能 | 建议 |
-|------------|------|------|
-| 0-30% | 100% 性能 | 理想区 |
-| 30-60% | 95-100% | 正常区 |
-| 60-80% | 85-95% | 警惕 / 开始压缩 |
-| 80-95% | 70-85% | 必须压缩 |
-| 95%+ | <70% | 清空 + 重新开始 |
-
-**关键指标**：
-- **TTFT**（Time To First Token）会随 context 增加（attention 计算 O(n²)）
-- **Cost** 线性增加
-- **Accuracy** 衰减（特别是需要 recall 早期信息的任务）
+同时给输出和新工具结果留预算。达到模型窗口硬上限前按实际质量和容量触发压缩，任务切换时用验证过的外部状态交接。注意力实现、模型结构、缓存和计费口径都会影响延迟与成本，不能从使用百分比直接推出性能。
 
 ---
 
@@ -355,8 +344,8 @@ class ContextBudgetManager:
 ## Context 策略
 - 不要一次性读所有文件，先 Glob 后 Read
 - 大型任务用 /clear 拆分成多个独立 session
-- 长 conversation 每 30 分钟 /compact 一次
-- 保留最近 5 个修改的文件路径
+- 快到容量预算或复跑发现质量下降时评估 /compact
+- 保留相关文件、运行命令、证据和未决事项
 ```
 
 ### 7.3 Plan Mode 隔离 Context
@@ -384,13 +373,13 @@ class ContextBudgetManager:
 ## 9. 面试视角
 
 - **Q：为什么 context window 是 Agent 工程的核心约束？**
-  → LLM attention 是 O(n²)，context 越长延迟越高、成本越高。**更糟的是性能会衰减**——context 填到 80%+ 时 LLM 开始"忘"早期指令、做更多错误。这是 Claude Code 文档明确强调的"the most important resource to manage"。
+  → 长上下文增加输入预算和噪声，且证据位置可能影响表现。典型 dense attention 的训练/预填充计算量不能直接换算成端到端延迟；用真实任务校准。
 
 - **Q：/clear vs /compact 怎么选？**
-  → /clear = 全部清空（任务切换时用）。/compact = 压缩但保留关键信息（长 conversation 中段用）。**经验**：2 次失败 /clear；正常长 session /compact。
+  → 切换到独立任务时可新开上下文。需要保留业务连续性时用压缩并核对外部检查点，尤其是未决事项和授权。
 
 - **Q：怎么判断 context 满了？**
-  → Claude Code statusline 显示 `used/max` 比例。**经验阈值**：60% 开始警惕，80% 必须压缩，95% 必须清空。
+  → 观察 `used/max` 和剩余输出预算。何时压缩取决于实际任务集、证据密度和工具需要；不存在通用切换线。
 
 - **Q：Context 满了不处理会怎样？**
   → 性能下降、cost 上升、容易 confused。**最严重**：LLM 开始"忘"早期 system prompt，导致违反指令。
@@ -402,10 +391,10 @@ class ContextBudgetManager:
   → 明确"context 策略"：让 LLM 用 Glob 后 Read，不要一次全读；定期 /compact；大任务用 /clear 拆分 session。
 
 - **Q：Context Engineering 和 Context Management 的区别？**
-  → Context Engineering（U22）= **初始**塞什么进 context（"选什么"）。Context Management（U38）= **运行中**怎么管 context（"压缩 / 清理 / 拆分"）。两者结合：U22 决定起点，U38 决定过程中。
+  → 每轮 Context Engineering 选择放入什么；运行中的 Context Management 用裁剪、摘要、按需读取和拆分等方式维护预算。两者都要保护证据与未完成任务。
 
 - **Q：生产 agent 怎么监控 context？**
-  → ① Track tokens per request（U28 metrics）② 设阈值告警（80% warning）③ 强制 auto-compact（OpenAI / Anthropic SDK 都支持）④ 长 session 自动拆（每 1 小时 /clear + summary 到 handoff doc）。
+  → 记录每次请求输入、输出和预算。用任务集实测设置告警及压缩条件。压缩前后验读任务和批准状态，并按运行时支持的接口交接。
 
 ---
 
@@ -437,7 +426,7 @@ class ContextBudgetManager:
 | 关联单元 | 关系 |
 |----------|------|
 | U22 Context Engineering | U22 决定"塞什么"，U38 决定"怎么管理" |
-| U28 LLM Inference | Context 影响 latency / cost（O(n²)）|
+| U28 LLM Inference | 同时测输入长度、缓存、首 token 延迟和实际费用 |
 | U29 Agent Deploy | 生产 context 监控 + 自动 compaction |
 | U35 AgentOps | Context metrics 是 U35 的关键指标 |
 | U37 Subagents | Subagent 是 context 隔离的核心机制 |

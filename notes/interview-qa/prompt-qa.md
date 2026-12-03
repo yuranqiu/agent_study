@@ -108,34 +108,27 @@ System Prompt > 早期的 User/Assistant 对话 > 后面的 User 对话
 
 ## 三、Structured Output
 
-### Q: Pydantic Mode 相比 JSON Mode 的优势？
+### Q: JSON 模式、严格结构化输出和 Pydantic 校验分别解决什么问题？
 
-**Answer:**
+- JSON 模式关注完整返回的 JSON 语法。
+- 严格结构化输出约束支持的 schema 子集。客户端需要单独处理拒绝、截断和接口错误。
+- Pydantic 在应用侧验证形状与字段规则。来源、权限和事实仍要由业务校验。
 
-| 维度 | JSON Mode | Pydantic Mode |
-|------|----------|---------------|
-| 约束方式 | Prompt 引导 | Schema 强制 |
-| 可靠性 | 模型可能输出非 JSON | 100% schema 遵循 |
-| 验证 | 需手动 json.loads | 自动 Pydantic 验证 |
-| 类型安全 | 无 | 有（BaseModel） |
+本地例子给 P1 的教材答案限定来源和天数：
 
-**代码示例：**
 ```python
+from typing import Literal
 from pydantic import BaseModel, Field
 
-class Person(BaseModel):
-    name: str = Field(description="姓名")
-    age: int = Field(description="年龄，正整数")
+class BorrowAnswer(BaseModel):
+    source_id: Literal["course-books"]
+    days: int = Field(ge=0)
 
-response = client.chat.completions.create(
-    model="gpt-4o-mini",
-    response_format={
-        "type": "json_schema",
-        "json_schema": Person.model_json_schema()
-    },
-)
-person = Person.model_validate(json.loads(response.choices[0].message.content))
+answer = BorrowAnswer.model_validate_json('{"source_id":"course-books","days":45}')
+assert answer.days == 14 + 7, "合法结构引用了错误借期"
 ```
+
+把 `45` 改成 `21`，结构与业务检查都应通过。完整课文参见[提示与结构化输出](../../course/index.html#prompting--schema)。
 
 **面试追问：** 什么时候用 Instructor / Outlines？
 → 需要 streaming structured output / 本地模型 / 更复杂的约束（正则/CFG）时用。

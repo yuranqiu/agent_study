@@ -1,21 +1,21 @@
 # Tools 工具速查指南
 
-> 每个主流框架一份 SKILL.md 格式的速查指南，包含：安装 / 核心概念 / 最小可运行代码 / 常见坑点 / 面试高频问法
+> 八份框架/协议速查属于延伸阅读，包含不同版本的示例片段，不是课程必做项，也没有作为一套版本锁定的程序回归。首次动手可以先做[网页课程](../course/index.html)，再按 SDK 与规范版本选用扩展示例。 [P1 · 校图书馆借阅规则助手](../projects/react-agent/README.md)
 
 ---
 
 ## 目录
 
-|| 文件 | 框架 | 状态 |
+| 文件 | 框架 | 状态 |
 |------|------|------|
-| `langchain-guide.md` | LangChain / LangGraph | ✅ |
-| `llamaindex-guide.md` | LlamaIndex | ✅ |
-| `crewai-guide.md` | CrewAI | ✅ |
-| `autogen-guide.md` | AutoGen | ✅ |
-| `mcp-guide.md` | MCP (Model Context Protocol) | ✅ |
-| `smolagents-guide.md` | smolagents | ✅ |
-| `a2a-guide.md` | A2A (Agent-to-Agent) 协议 | 🆕 |
-| `dspy-guide.md` | DSPy (声明式 Prompt 优化) | 🆕 |
+| [langchain-guide.md](langchain-guide.md) | LangChain / LangGraph | ✅ |
+| [llamaindex-guide.md](llamaindex-guide.md) | LlamaIndex | ✅ |
+| [crewai-guide.md](crewai-guide.md) | CrewAI | ✅ |
+| [autogen-guide.md](autogen-guide.md) | AutoGen | ✅ |
+| [mcp-guide.md](mcp-guide.md) | MCP (Model Context Protocol) | ✅ |
+| [smolagents-guide.md](smolagents-guide.md) | smolagents | ✅ |
+| [a2a-guide.md](a2a-guide.md) | A2A (Agent-to-Agent) 协议 | 🆕 |
+| [dspy-guide.md](dspy-guide.md) | DSPy (声明式 Prompt 优化) | 🆕 |
 
 ---
 

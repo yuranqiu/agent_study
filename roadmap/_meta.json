@@ -1,8 +1,13 @@
 {
   "title": "Agent 学习路线",
-  "version": "2.8",
-  "last_updated": "2026-06-30",
+  "version": "2.9",
+  "last_updated": "2026-12-02",
   "description": "以知识集群（Cluster）+ 单元（Unit）组织，弱化时间线",
+  "phase_1": {
+    "file": "roadmap/phase-1-fundamentals.md",
+    "project": "projects/react-agent/README.md",
+    "units": ["U1", "U3", "U-DL", "U2", "U4", "U6", "U5", "U10", "U12"]
+  },
   "clusters": {
     "C1": {
       "name": "LLM 与 Prompt 基础",
@@ -362,7 +367,7 @@
       "file": "notes/concept-notes/UD-DL深度学习扫盲.md"
     },
     "U42": {
-      "name": "面试真题与学习顺序（校招向）",
+      "name": "校招练习与项目证据",
       "cluster": "C11",
       "status": "todo",
       "file": "notes/concept-notes/U42-InterviewGuide.md"
@@ -483,11 +488,18 @@
         "U18"
       ]
     },
-    "multi-modal-agent.md": {
-      "covers": [
-        "U17"
-      ]
-    }
+    "multi-modal-agent.md": {"covers": ["U17", "U25"]},
+    "Agent-评估面试题.md": {"covers": ["U10", "U12", "U35"]},
+    "context-harness-qa.md": {"covers": ["U22", "U23", "U38"]},
+    "deploy-ops-qa.md": {"covers": ["U29", "U35"]},
+    "embedding-qa.md": {"covers": ["U2", "U16", "U19"]},
+    "inference-qa.md": {"covers": ["U28"]},
+    "multi-agent-qa.md": {"covers": ["U9", "U37", "U40"]},
+    "planning-qa.md": {"covers": ["U7"]},
+    "prompt-qa.md": {"covers": ["U3", "U31"]},
+    "rag-qa.md": {"covers": ["U4", "U15"]},
+    "reasoning-qa.md": {"covers": ["U24"]},
+    "safety-permission-qa.md": {"covers": ["U18", "U33", "U34", "U39"]}
   },
   "loop_engineering_projects": {
     "loopx": {
@@ -634,7 +646,7 @@
       "role": "Microsoft 出品，token-level 控制"
     },
     "jsonformer": {
-      "role": "确保 100% 合法 JSON 输出"
+      "role": "约束生成的输出格式，配合运行时校验"
     }
   },
   "guardrails_projects": {

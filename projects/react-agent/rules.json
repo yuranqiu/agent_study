@@ -1,0 +1,20 @@
+{
+  "general-books": {
+    "title": "普通图书",
+    "keywords": ["普通图书", "纸质图书"],
+    "loan_days": 30,
+    "renewal_days": 15
+  },
+  "course-books": {
+    "title": "课程教材",
+    "keywords": ["课程教材", "教学参考书"],
+    "loan_days": 14,
+    "renewal_days": 7
+  },
+  "journals": {
+    "title": "外文期刊",
+    "keywords": ["外文期刊", "外文杂志"],
+    "loan_days": 7,
+    "renewal_days": 3
+  }
+}

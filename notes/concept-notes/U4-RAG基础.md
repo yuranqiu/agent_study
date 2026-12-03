@@ -173,14 +173,26 @@ results = db.similarity_search(query, k=3)
 
 ---
 
-## 7. 完整示例：LangChain RAG
+## 7. 本地练习：追踪一次检索和回答
+
+从仓库根目录运行以下命令。对照规则数据、候选 ID、证据和答案，解释每一步为什么要把结果交给下一步。
+
+```bash
+python3 -B projects/react-agent/agent.py --trace '课程教材续借一次后总借期是多少天？'
+python3 -B projects/react-agent/agent.py --trace '电子书续借一次后总借期是多少天？'
+```
+
+示例用关键词匹配复现检索和上下文增强，再用固定的模拟模型根据证据组织答案。课程教材的答案应为 21 天并引用 `[course-books]`。没有电子书资料时，应返回空候选列表并说明无法回答。公式、向量检索和模型生成可用下方的扩展练习继续验证。 [规则数据和项目说明](../../projects/react-agent/README.md)
+
+### 外部依赖示例：LangChain RAG
+
+需准备 `your_document.pdf`、网络和 OpenAI API Key，并安装示例所用的依赖。
 
 ```python
-# pip install langchain-openai langchain-community faiss-cpu pymupdf
+# pip install langchain-openai langchain-community langchain-text-splitters faiss-cpu pymupdf
 
-import os
 from langchain_community.document_loaders import PyMuPDFLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_openai import ChatOpenAI

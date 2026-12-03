@@ -1,0 +1,41 @@
+{
+ "phases":[
+  {"id":"m1","title":"从数据到语言模型","outcome":"从梯度、独立划分和 token 目标走到因果 Transformer 的形状。","lessons":[
+   {"id":"tensor-grad","units":["M01","M02"],"requires":[],"sources":["d2l","autograd"],"related":["split-baseline","guide-gpt"]},
+   {"id":"split-baseline","units":["M03","M04"],"requires":["tensor-grad"],"sources":["d2l","cs336"],"related":["token-loss","guide-beir"]},
+   {"id":"token-loss","units":["M05","M06"],"requires":["split-baseline"],"sources":["bpe","rasbt"],"related":["causal-block","guide-gpt"]},
+   {"id":"causal-block","units":["M07","M08"],"requires":["token-loss"],"sources":["attention-paper","rasbt"],"related":["guide-gpt","serving-budget"]}
+  ]},
+  {"id":"m2","title":"后训练与推理服务","outcome":"分清训练目标、可训练参数与推理时的资源预算。","lessons":[
+   {"id":"adapt-rank","units":["M09","M10"],"requires":["token-loss"],"sources":["lora-paper","peft","qlora"],"related":["guide-peft","preference-pairs"]},
+   {"id":"preference-pairs","units":["M11","M12"],"requires":["adapt-rank"],"sources":["rlhf","dpo"],"related":["guide-peft","training"]},
+   {"id":"serving-budget","units":["M13","M14"],"requires":["causal-block"],"sources":["paged","vllm","cs336"],"related":["guide-vllm","inference"]}
+  ]},
+  {"id":"m3","title":"五份开源项目精读","outcome":"沿真实上游输入辨认中间对象、设计取舍与证据边界。","lessons":[
+   {"id":"guide-rag","units":["M15","M16"],"requires":[],"sources":["all-in-rag"],"related":["guide-beir","retrieval","approvals","interview-proof"]},
+   {"id":"guide-beir","units":["M17","M18"],"requires":["guide-rag"],"sources":["beir-code","beir-paper"],"related":["guide-rag","eval-basics","interview-proof"]},
+   {"id":"guide-gpt","units":["M19","M20"],"requires":["token-loss","causal-block"],"sources":["rasbt","attention-paper","cs336"],"related":["adapt-rank","serving-budget","interview-proof"]},
+   {"id":"guide-peft","units":["M21","M22"],"requires":["adapt-rank"],"sources":["peft","lora-paper","qlora"],"related":["guide-gpt","preference-pairs","interview-proof"]},
+   {"id":"guide-vllm","units":["M23","M24"],"requires":["serving-budget"],"sources":["vllm","paged"],"related":["serving-budget","guide-gpt","interview-proof"]}
+  ]},
+  {"id":"m4","title":"实习与应届求职路线","outcome":"按岗位选择最短阅读链，给出可复核的个人讲解而不冒认工程成果。","lessons":[
+   {"id":"track-app","units":["M25"],"requires":[],"sources":["job-eval","all-in-rag","beir-code"],"related":["harness-runner","guide-rag","guide-beir","tool-loop","interview-proof"]},
+   {"id":"track-model","units":["M26"],"requires":[],"sources":["job-model","rasbt","lora-paper","peft"],"related":["tensor-grad","guide-gpt","adapt-rank","guide-peft","interview-proof"]},
+   {"id":"track-serving","units":["M27"],"requires":[],"sources":["job-serving","vllm","paged"],"related":["serving-budget","guide-vllm","inference","interview-proof"]},
+   {"id":"interview-proof","units":["M28"],"requires":[],"sources":["beir-code","rasbt","peft"],"related":["harness-runner","harness-eval","guide-rag","guide-gpt","portfolio","track-app","track-model","track-serving","harness-swe-bench"]}
+  ]},
+  {"id":"h1","title":"Agent Harness 专精","outcome":"沿借阅登记辨认执行、恢复、策略预算和任务裁判；对读两种 coding agent，再沿 SWE-bench 的评分器追一份代码补丁。","lessons":[
+   {"id":"harness-runner","units":["M29","M30"],"requires":["tool-loop"],"sources":["agents-runner"],"related":["harness-resume","harness-planning","harness-eval","harness-claude-code","harness-pi","tool-loop","runtime"],"readings":[["U20 §4 · 只读 Function Calling 的工作流","notes/concept-notes/U20-编程Agent内部原理.md"],["U23 §2、§6 · 从执行职责表区分 Harness、Loop 与 Context","notes/concept-notes/U23-HarnessEngineering.md"]]},
+   {"id":"harness-resume","units":["M31","M32"],"requires":["harness-runner"],"sources":["langgraph-resume"],"related":["harness-eval","harness-claude-code","context","long-loop","approvals","deployment"],"readings":[["U21 §6 · Partial completion 与 Handoff gap","notes/concept-notes/U21-LoopEngineering.md"],["U22 §6 · 压缩、外部笔记和只传必要信息","notes/concept-notes/U22-ContextEngineering.md"],["U33 §14 · 对读中断与节点重入","notes/concept-notes/U33-HumanInTheLoop.md"]]},
+   {"id":"harness-claude-code","units":["M33","M34"],"requires":["tool-loop"],"sources":["claude-code-client"],"related":["harness-pi","harness-swe-bench","harness-runner","runtime","context"],"readings":[["U20 §3–4 · 会话记忆与工具（区分概念图与产品源码）","notes/concept-notes/U20-编程Agent内部原理.md"]]},
+   {"id":"harness-pi","units":["M35","M36"],"requires":["tool-loop"],"sources":["pi-coding"],"related":["harness-claude-code","harness-swe-bench","harness-resume","harness-eval","runtime"]},
+   {"id":"harness-planning","units":["M37","M38","M39"],"requires":["reasoning"],"sources":["react-policy","rewoo-policy"],"related":["harness-eval","harness-runner","reasoning","verification"],"readings":[["U7 §5、§8.2 · 回溯和 ready 节点；不必读实现练习","notes/concept-notes/U7-Planning与Reasoning.md"],["规划问答 §三 · 子目标缓存与状态回溯","notes/interview-qa/planning-qa.md"]]},
+   {"id":"harness-eval","units":["M40","M41","M42"],"requires":["eval-basics"],"sources":["tau-bench"],"related":["harness-swe-bench","harness-planning","harness-resume","eval-basics","verification","guide-beir","interview-proof"],"readings":[["U12 · 结果、过程、分母与基准","notes/concept-notes/U12-Agent评估标准.md"],["Agent 评估自测 §二 · 任务型 Agent 的评估对象","notes/interview-qa/agent-eval.md"]]},
+   {"id":"harness-swe-bench","units":["M43","M44"],"requires":["harness-pi","harness-claude-code","harness-eval"],"sources":["swe-bench"],"related":["harness-pi","harness-claude-code","harness-resume","harness-planning","harness-eval","interview-proof"],"readings":[["SWE-bench 论文阅读卡 · 任务和测试的边界","notes/paper-notes/reading-cards.md"],["U10 §8 · SWE-bench 数据口径与勘误","notes/concept-notes/U10-Agent评估与安全.md"]]}
+  ]}
+ ],
+ "legacyConnections":{
+   "tool-loop":["harness-runner","track-app","guide-rag"],"language-model":["token-loss","guide-gpt"],"training":["adapt-rank","preference-pairs","guide-peft"],"inference":["serving-budget","guide-vllm"],"retrieval":["guide-rag","guide-beir"],"eval-basics":["harness-eval","guide-beir"],"portfolio":["interview-proof"],"capstone":["harness-eval","track-model","track-serving","interview-proof"],
+   "runtime":["harness-runner","harness-claude-code","harness-pi"],"context":["harness-resume","harness-pi"],"long-loop":["harness-resume"],"approvals":["harness-resume"],"deployment":["harness-resume","harness-eval"],"reasoning":["harness-planning"],"verification":["harness-eval","harness-planning"]
+ }
+}

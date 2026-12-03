@@ -167,8 +167,8 @@ def dpo_loss(prompt, chosen, rejected, ref_model):
 
 **核心**：
 - 同一个 prompt 采样 N 个 response
-- 用 RM 给每个 response 打分
-- 用**组内相对排名**作为 advantage（不要 value model）
+- 用模型或规则对每个 response 打分，奖励来源不由 GRPO 限定
+- 用**组内归一化奖励**估计相对优势（不另训练 value model）
 - PPO 更新但用 group-relative advantage
 
 ```python
@@ -202,10 +202,10 @@ def grpo_step(prompt):
 - **代码题**：单元测试通过/失败
 - **逻辑题**：规则匹配
 
-**优势**：
-- **没有 reward hacking**（reward 不会被 game）
-- **训练更稳定**（reward 信号精确）
-- **便宜**（不需要标注 reward）
+**优势与限制**：
+- 可自动重复计算奖励，不一定需要另训奖励模型
+- 验证器仍可被利用或只覆盖代理指标。例如只检查是否包含「14 天」，会让无条件给 14 天的答案获高分
+- 仍需用独立准则查来源、样本外能力、拒答等；训练稳定性和成本取决于任务与实现
 
 **代表**：
 - DeepSeek R1 用 RLVR 训练数学/代码能力

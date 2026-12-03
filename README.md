@@ -1,49 +1,67 @@
-# Agent 学习路线仓库
+# 大模型求职研读课
 
-> 目标：校招准备，理论 + 实践双线并行
+**推荐：[Agent Harness 专精 · 谁真正执行了一次登记？](course/index.html#harness-runner)** · [中文课程首页](course/index.html) · [完整独立 HTML](course/offline.html) · [上游项目精读（Markdown）](course/PROJECTS.md) · [一方资料卡](course/READINGS.md) · [审阅前后与岗位路线](course/GAPS.md)
+
+原课已能教清工具回填、审批版本、上下文压缩与本地事务；专精要再回答：**外部已登记，本地却没回执，我凭什么决定是否重发？** 用同一笔虚构续借串起执行器、恢复、规划和任务评分。用同一句「只读 README，第一课在哪」对读 [Claude Code 的公开客户端](course/index.html#harness-claude-code) 与 [Pi 的核心循环](course/index.html#harness-pi)，再读 [SWE-bench：补丁怎样算解决](course/index.html#harness-swe-bench)，区分 Agent 交出的 diff 和独立评分。都只读真实项目、手推例子，不装环境、不代做项目。
+
+| 专精选哪条短路线 | 阅读顺序 | 自查终点 |
+| --- | --- | --- |
+| **偏系统** | [Runner](course/index.html#harness-runner) → [LangGraph 的重入与丢回执](course/index.html#harness-resume) → [任务评测](course/index.html#harness-eval)；coding-agent 岗在中间对读上述两篇 | 区分授权、调用与实际效果；用两段本地不可区分的历史说明为什么应查状态或暂停 |
+| **偏 Agent 算法** | [Runner 的四轮账](course/index.html#harness-runner--trace) → [固定流程 / ReAct / ReWOO](course/index.html#harness-planning) → [τ-bench 与公平消融](course/index.html#harness-eval) | 能在 3 个模型轮、3 次读内决定何时改计划；不用检索分或 oracle 命中冒充部署成功 |
+
+只会 Python 列表与字典也可开始；若还分不清调用和观察，先读 [P1 的四行 trace](course/index.html#tool-loop--trace)。下面这些原方向不删除：大模型基础按需先修，RAG、模型算法/微调、推理服务按岗位选修。浏览器打开 `course/index.html`；GitHub 若只显示 HTML 源码，可先看[中文原稿](course/lessons/harness-runner.md)。
+
+| 我的起点 | 第一站 | 读到哪一步可以停 |
+| --- | --- | --- |
+| 会一点 Python，还没系统学模型 | [从一行预测算出梯度](course/index.html#tensor-grad) | 手算一步更新 → [概率与困惑度](course/index.html#token-loss) → 看懂因果 mask |
+| 应用 / 检索实习（原路线） | [岗位路线](course/index.html#track-app) → [中文 All-in-RAG](course/index.html#guide-rag) → [BEIR](course/index.html#guide-beir) | 讲清原文、候选与模型实际看到的证据；能区分 Hit、Recall、排序和无答案 |
+| 算法 / 微调 | [岗位路线](course/index.html#track-model) → [Raschka 第 2–4 章](course/index.html#guide-gpt) → [PEFT](course/index.html#guide-peft) | 追到下一 token 的 logits，算清一层 LoRA，再区分 SFT、DPO 与奖励模型/PPO |
+| 推理工程（选修） | [岗位路线](course/index.html#track-serving) → [KV 预算](course/index.html#serving-budget) → [vLLM 源码](course/index.html#guide-vllm) | 说清分配一块 KV 的时机，以及吞吐提高却首 token 变慢的原因 |
+
+**求职收尾**：[毕业四问与回看](course/index.html#harness-swe-bench--graduation) · [3–5 分钟模拟讲解与简历模板](course/index.html#interview-proof)。署上上游版本，标明作者示例、自己的纸算与本人实际做过的事；不把读码写成任职、训练或性能成绩。
+
+上一版的 47 节 / 87 题与 6 个旧实验全部保留；本轮补一节 SWE-bench 和两道读记录的自拟题，共 48 节 / 89 题。[进度与错题](course/index.html#review)、旧课深链和进度键沿用。专精不需跑 P1–P6，也不需联网；另看一方原文才需网络。[内容映射](course/MAPPING.md) · [维护与重建](course/README.md) · [原版 Agent 课交付记录](course/DELIVERY.md)
+
+如希望使用固定的本机来源记进度，可自行在仓库根目录运行 `python3 -B course/serve.py`，浏览器访问 <http://127.0.0.1:8765/course/>；无需本地服务也能打开 HTML，`file://` 的持久存储策略取决于浏览器。
+
+## 原 Agent 课程的命令行起步（可选）
+
+在仓库根目录运行，使用 Python 3.10 或更新版本。
+
+```bash
+python3 -B projects/react-agent/agent.py --trace
+python3 -B -m unittest discover -s projects/react-agent -v
+```
+
+第一条会用本地数据运行「校图书馆借阅规则助手」。看到三次工具调用、`合计 45 天` 和来源 `[general-books]` 后，按阶段路线完成检索、工具回填和失败处理，再独立加入一条不可续借规则并写测试。 [Phase 1 · 基础夯实](roadmap/phase-1-fundamentals.md) · [P1 · 项目说明](projects/react-agent/README.md)
+
+P1 本地练习只用 Python 标准库。完成后先做 P2 的检索与引用，再按目标选择协作、GUI、推理或长程任务练习。每项附有本地输入、运行命令和验收用例。 [P2–P6 · 进阶实践](projects/README.md#项目列表)
 
 ## 目录结构
 
-```
-agent_study/
-├── README.md                    # 路线总览（本文）
-├── roadmap/
-│   ├── phase-1-fundamentals.md  # 第1阶段：基础夯实
-│   ├── _meta.json                # 路线元数据
-│   └── ...                       # 其他阶段文件
-├── notes/
-│   ├── paper-notes/              # 论文笔记
-│   ├── concept-notes/            # 核心概念笔记（U1-U41 + U-DL）
-| `prompt-qa.md` | Prompt 工程（U3）：Zero-shot/Few-shot/CoT / System Prompt 4 要素 / Anthropic 12 法则 / XML 标签 / Pydantic Mode / Prompt 注入防御 / Temperature 调参 | 🆕 ~40 题 |
-│   └── interview-qa/            # 面试题整理
-| `planning-qa.md` | Planning 与推理（U7）：GSM-SF / ToT / PoT / Plan-and-Solve / LLM Compiler / ADaPT / 子目标缓存 / 状态回溯 / 失败恢复 / 系统设计 | 🆕 ~30 题 |
-├── projects/
-│   └── README.md                # 项目实践记录
-| `context-harness-qa.md` | Context Engineering & Harness Engineering：5大组件 / Just-in-time / Long-horizon技术 / 11组件 / H0-H3 / Claude Code案例 | 🆕 ~21 题 |
-│   ├── _tracker.md              # 进度追踪
-│   └── weekly-reviews/          # 每周复盘
-└── tools/                       # 框架/工具速查指南
-```
-
----
-
-## 当前阶段
-
-- **Phase 1：基础夯实**
-- 主题：Python 工程 + AI 基础 + Agent 通识
+| 入口 | 用法 |
+| --- | --- |
+| [阶段路线](roadmap/phase-1-fundamentals.md) · [路线元数据](roadmap/_meta.json) | 按顺序读笔记、做练习、过 Gate |
+| [概念笔记](notes/concept-notes/README.md) · [论文索引](paper-notes-index.md) | 按单元补原理，查对应论文 |
+| [项目实践](projects/README.md) · [U41 项目路线](notes/concept-notes/U41-AgentProjectPath.md) | 运行入门项目，再挑第二个项目 |
+| [面试题](notes/interview-qa/README.md) · [U42 校招指南](notes/concept-notes/U42-InterviewGuide.md) | 用项目的 trace 和测试结果准备追问 |
+| [进度追踪](progress/_tracker.md) · [周复盘模板](progress/weekly-reviews/week-N复盘模板.md) | 记录实际命令、输出和卡点 |
+| [工具速查](tools/README.md) | 查框架安装、API 和示例 |
 
 ---
 
 ## 学习原则
 
-1. **先建最小循环，再深入**：先跑通一个 50-150 行的最小 agent，再研究框架和源码
-2. **代码驱动理论**：每个概念都要有配套的最小可运行代码，不能只记笔记
+Agent Harness 专精以**源码讲解、手推与公平评测设计**为完成标准，不以安装、复刻或提供跑分为门槛。以下实践原则保留给原来选择动手的路线：
+
+1. **先建最小循环，再深入**：先跑通最小 Agent 循环，再研究框架和源码
+2. **代码驱动理论**：读完概念后，用一段代码、一次 trace 或一条测试验证理解
 3. **优先官方文档和开源项目**：读官方博客、论文、真实代码库，少看二手总结
 4. **定期复盘**：每周做一次复盘，总结进度，更新路线
 5. **最小改动原则**：路线调整只追加、不推翻之前已确定的内容
 6. **面试导向**：每个知识点问自己"这能怎么在面试中讲"
 7. **Eval 先于扩展**：加功能前先加测试评估，不要盲目加 agent
-8. **模型训练不是重心**：Agent 工程岗核心竞争力是系统设计 + Prompt + API，不要求自己训练模型
+8. **按岗位决定训练深度**：应用路线可先读懂检索与评测；算法/微调路线另要弄清训练目标、参数化和数据划分；推理工程路线优先理解调度与资源口径。
 
 ---
 
@@ -57,7 +75,7 @@ agent_study/
 
 ## 知识地图（Knowledge Map）
 
-> 以"主题集群（Cluster）→ 单元（Unit）"组织，弱化时间线。每单元 = 学习 → 笔记 → 练习 → 过 Gate。
+> 下文保留旧 Agent 路线的专题索引（含当时的数量、版本及可选在线练习），不构成本次职位样本或已核原文清单。求职优先读[开源精读](course/PROJECTS.md)与[一方资料卡](course/READINGS.md)；看旧课先修用[课程映射](course/MAPPING.md)。
 
 ### Cluster 总览
 
@@ -69,11 +87,11 @@ agent_study/
 | **C4 · Agent 范式** | U5, U6, U7 | Agent 怎么把推理和行动交替？怎么用工具？怎么拆解任务？ |
 | **C5 · Memory 与状态** | U8, U11 | Agent 怎么记住和反思？各框架 Memory 有何差异？ |
 | **C6 · Multi-Agent 与协议** | U9, U13, U36 | 多 Agent 怎么协作？A2A / MCP 协议？ |
-| **C7 · 评估与安全** | U10, U12, U18, U34, U35 | 怎么评估 / 攻击 / 防御？Guardrails 怎么设防？AgentOps 怎么做？ |
+| **C7 · 评估与安全** | U10, U12, U18, U34, U35 | 怎么评估、检查信任边界和落实防护？AgentOps 怎么做？ |
 | **C8 · 多模态与编程 Agent** | U17, U20, U25 | Agent 怎么感知图像？怎么操作 GUI？编程 Agent 怎么工作？ |
 | **C9 · Loop Engineering 与长跑 Agent** | U21, U27 | 怎么让 Agent 跨 session 持续工作？怎么定义"目标"？ |
 | **C10 · Agent 运行时工程（Context + Harness）** | U22, U23, U31, U33, U37, U38, U40 | 塞什么进 context？怎么调度？Subagent / 验证 / HITL 怎么用？ |
-| **C11 · Agent 能力工程化（Skills + AGENTS.md）** | U26, U41, U42 | 怎么把"项目知识"以可发现、可加载的方式提供给 Agent？ + Agent 全栈项目学习路线 + 面试真题与学习顺序 |
+| **C11 · Agent 能力工程化（Skills + AGENTS.md）** | U26, U41, U42 | 怎么把"项目知识"以可发现、可加载的方式提供给 Agent？ + Agent 全栈项目学习路线 + 校招练习与项目证据 |
 | **C12 · 生产工程（Inference + Deploy）** | U28, U29, U39 | 怎么让 LLM 调用更快更便宜？怎么安全部署？Permission & Auto Mode？ |
 
 ---
@@ -110,7 +128,7 @@ agent_study/
 **必学概念**
 - Zero-shot / Few-shot / Chain-of-Thought 区别
 - System Prompt / User Prompt / Assistant Message 各什么时候用
-- Structured Output：JSON Mode / Pydantic Mode
+- Structured Output：JSON 语法、结构约束与本地业务校验
 - Prompt 注入与防御（安全意识）
 
 **必读材料**
@@ -167,11 +185,9 @@ agent_study/
 **核心问题**：为什么 OpenAI o1/o3、DeepSeek R1、Gemini Thinking 这类"推理模型"突然改变了 Agent 设计的范式？Agent 工程师该怎么用它们？
 
 **必学概念**
-+- Reasoning Model 范式：回答前先生成长的内部 chain of thought
-+- Test-time compute scaling law：用更多推理时间换更高准确率
-+- 何时用 Reasoning vs 标准 LLM：数学/科学/规划用 Reasoning，简单 QA/对话用标准
-+- 5 大设计模式：双模型协作 / Cascade 先快后慢 / 推理 + RAG / 推理 + Tool / 推理 + Extended Thinking
-+- 局限：慢（10s-60s+）、贵（5-10x）、不可控、不能 streaming
+- 测试时计算包括增加推理预算、采样或搜索。用固定样本比较质量、时延和成本。
+- 可尝试双模型分工、按检查结果升级模型，以及推理配合检索或工具。
+- 记录可核验的答案、工具与验证事件。工具支持、流式输出和计量以接口版本为准。
 
 **必读材料**
 +- [OpenAI o1 System Card](https://openai.com/index/openai-o1-system-card/) — 官方权威
@@ -180,9 +196,8 @@ agent_study/
 +- [Anthropic: Claude 3.7 Sonnet](https://www.anthropic.com/news/claude-3-7-sonnet) — Extended thinking 模式
 
 **练习**
-+- 用同一道 AIME 题，分别用 GPT-4o / o1 / DeepSeek R1 解，对比正确率 + 延迟
-+- 跑 o3-mini 的 `reasoning_effort=low` vs `high`，对比成本/质量
-+- 实现一个 Cascade Agent：先 mini 模型试，置信度低升级 o1
+- 在 P5 离线实验比较三票分歧、轮次不足和多数票出错。
+- 可选在线扩展使用独立题集，记录各模型版本、配置、正确题数、时延和花费。
 
 **笔记/资料**：`notes/concept-notes/U24-ReasoningModel.md`
 
@@ -192,13 +207,10 @@ agent_study/
 **核心问题**：预训练后的 LLM 怎么变成能用的 chat / reasoning / agent？SFT / DPO / GRPO / RLVR 怎么选？
 
 **必学概念**
-+- Post-training 全景：SFT → RM → RLHF / DPO / GRPO → RLVR
-+- **SFT**（监督微调）：(prompt, response) 数据继续训练，起点
-+- **RLHF**（PPO）：训练 RM + PPO 优化，但训练不稳定
-+- **DPO**：直接用偏好数据优化，不需要 RM 和 PPO
-+- **GRPO**：DeepSeek R1 用的算法，组内相对排名作为 advantage
-+- **RLVR**：rule-based reward（数学/代码），没有 reward hacking
-+- **R1 训练流程**：SFT → GRPO+RLVR → 拒采 SFT → 通用 RLHF
+- **SFT** 用输入和目标输出训练。**DPO** 用偏好对直接优化。
+- **RLHF** 的一种做法是学习奖励模型，再用 PPO 优化。
+- **GRPO** 在同一问题的多个样本之间归一化奖励来估计相对优势。
+- **RLVR** 使用可验证奖励。验证器遗漏内容或边界时，仍可能出现奖励投机。
 
 **必读材料**
 +- [InstructGPT 论文](https://arxiv.org/abs/2203.02155) — RLHF 经典
@@ -221,7 +233,7 @@ agent_study/
 
 **必学概念**
 +- 何时该 fine-tuning vs prompt engineering vs RAG
-+- 3 大微调范式：SFT / LoRA / QLoRA
+- SFT 是模仿示范的训练目标；全量更新、LoRA/QLoRA 是不同的参数与内存策略，可以配合 SFT 使用。见[手算低秩更新](course/index.html#adapt-rank)。
 +- 工具栈：LLaMA-Factory（中文友好）/ trl（官方）/ unsloth（资源友好）
 +- 数据准备：人工标注 / GPT-4 蒸馏 + 人类 review
 +- 训练监控：loss / reward / KL divergence
@@ -327,10 +339,10 @@ agent_study/
 - [Chunking 策略对比](https://pub.aimind.io/2024/chunking-strategies-for-rag/)（选读）
 
 **练习**
-- 找一篇 PDF，用 LangChain 做一次完整 RAG 流程（切分 → 向量化 → 检索 → 生成）
-- 对比不同 chunk_size（256 / 512 / 1024）对检索质量的影响
+- 先跑一次本地检索，核对候选 ID、规则和答案引用。比较有证据与缺资料时的响应。
+- 做完本地练习后，可用 PDF 和 LangChain 对比不同切分大小带来的检索差异。
 
-**笔记/资料**：`notes/concept-notes/U4-RAG基础.md`
+**笔记/资料**：[U4 · RAG 基础](notes/concept-notes/U4-RAG基础.md) · [本地检索练习](roadmap/phase-1-fundamentals.md#2-从检索到证据)
 
 #### U15 · RAG 进阶
 
@@ -369,14 +381,13 @@ agent_study/
 
 **必读材料**
 - [ReAct 论文](https://arxiv.org/abs/2210.03629)（读 Abstract + Figure 1，30 分钟）
-- [ReAct in LangChain](https://python.langchain.com/docs/tutorials/agent_executor/)（跑通 example）
+- [LangChain Agents 文档](https://docs.langchain.com/oss/python/langchain/agents)（框架扩展）
 
 **练习**
-- 画 ReAct 四步循环的图（手画或 Mermaid）
-- 用 LangChain 的 `ReAct agents` 实现一个带 3 个 tool 的 agent
+- 用借阅规则助手跑 `--trace`，解释为什么相加要等读到规则以后才执行。
+- 手写一个带轮次上限的循环，用缺资料和多候选场景检查退出行为。
 
-**工具文件**：`tools/langchain-guide.md`
-**面试资料**：`notes/interview-qa/agent-core.md`（ReAct 篇）
+**笔记/资料**：[U5 · ReAct](notes/concept-notes/U5-ReAct范式.md) · [P1 项目](projects/react-agent/README.md) · [面试资料](notes/interview-qa/agent-core.md)
 
 #### U6 · Tool Use 与 Function Calling
 
@@ -394,11 +405,10 @@ agent_study/
 - [Claude Tool Use 文档](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)
 
 **练习**
-- 定义 3 个 tool（天气查询 + 搜索 + 计算器），用 OpenAI API 实现完整调用链
-- 观察模型在什么情况下选择不调用 tool
+- 对照本地助手的三个 JSON Schema，验证错误参数如何作为观察回填给模型。
+- 运行一个资料不足的问句，检查哪些工具因此无需调用。真实 API 接入见 P1 项目。
 
-**工具文件**：`tools/langchain-guide.md`（Tool 定义部分）· `tools/smolagents-guide.md`（CodeAgent 风格）
-**面试资料**：`notes/interview-qa/agent-core.md`（Tool Use 篇）
+**笔记/资料**：[U6 · Tool Use](notes/concept-notes/U6-ToolUse与FunctionCalling.md) · [在线接入命令](projects/react-agent/README.md#可选接入真实模型) · [工具速查](tools/README.md)
 
 #### U7 · Planning 与 Reasoning
 
@@ -798,10 +808,10 @@ agent_study/
 
 #### U27 · Goal Engineering（目标工程）
 
-**核心问题**：怎么把"用户的模糊意图"转化成 Agent 可执行的"明确目标"？为什么目标定义的质量决定了 Agent 90% 的表现？
+**核心问题**：怎么把"用户的模糊意图"转化成 Agent 可执行的"明确目标"，并给出能复跑的通过和停止条件？
 
 **必学概念**
-+- 90% Agent 失败源于目标定义不清（不是模型不够强）
+- 将含糊的目标拆成范围、证据、通过条件和停止条件，用正常与失败样例检验。
 +- SMART 原则 + 4 层目标结构（lifetime → strategic → milestone → task）
 +- Acceptance Criteria 必须是机器可验证的（test / E2E / command）
 +- 显式 Out of Scope
@@ -928,7 +938,7 @@ agent_study/
 +- 6 大工具：`/clear` / `/compact` / `Esc+Esc /rewind` / 自定义 compact / `/btw` / Context Budget
 +- Compaction 4 种实现：简单 truncation / 滑动窗口 + summary / Hierarchical / Token-aware
 +- 4 大优化策略：引用而非包含 / Progressive disclosure / JIT retrieval / Selective compaction
-+- Context 性能曲线：0-30%（最佳）→ 30-60% → 60-80% → 80-95%（必须压缩）→ 95%+（必须 /clear）
+- 用同一批任务测不同上下文长度、证据位置和摘要策略，给新工具结果与输出留出预算。
 +- 5 大反模式：一次性全读 / 从不压缩 / 错误累积 / 任务切换不清 / 长 conversation 不拆
 +- Claude Code `/statusline` 监控 + CLAUDE.md 策略 + Plan mode 隔离
 
@@ -953,7 +963,7 @@ agent_study/
 **核心问题**：怎么让 agent 自己验证自己的输出？怎么用 adversarial review 抓出 LLM 的 self-bias？
 
 **必学概念**
-+- **核心问题**：LLM 有 self-bias——"I've completed" 经常只完成 70%
+- **核心问题**：完成声明需要由实际文件、测试结果或后置状态验证。
 +- 4 大 verification 模式：① 同 prompt 跑 check ② /goal 持续 condition ③ Stop hook 强制 ④ Adversarial review
 +- 5 大工具：Test suite / Lint / Type check / Visual diff / Build verification
 +- Writer/Reviewer loop（fresh context 避免 self-bias）
@@ -981,8 +991,8 @@ agent_study/
 
 **必学概念**
 +- 4 大技术层级：Prompt 引导 / 库辅助 / Provider 原生 / 自定义 Grammar
-+- **OpenAI Structured Outputs**（`strict: true`）：token-level 约束，100% schema 遵循
-+- **Anthropic Tool Use**：用 input_schema 约束
+- 供应商的严格输出模式可以约束支持的 schema 子集。应用处理拒绝和截断，并校验语义与权限后再消费或执行。
+- 工具参数用 schema 描述，运行时仍须核对实际返回值。
 +- **Instructor**：Pydantic + LLM，自动 retry
 +- **Outlines**：logit masking（本地模型首选）
 +- **Pydantic** validators + 自动 retry + fallback chain
@@ -996,7 +1006,7 @@ agent_study/
 
 **练习**
 +- 用 Instructor + Pydantic 抽取结构化数据
-+- 用 OpenAI strict mode 实现 100% schema 遵循
+- 比较正常对象、截断和结构正确但借期错误的返回，记录各自的验证结果。
 +- 写自定义 Pydantic validator + retry + fallback
 
 **笔记/资料**：`notes/concept-notes/U31-StructuredOutput.md`
@@ -1010,7 +1020,7 @@ agent_study/
 **必学概念**
 - 4 大 HITL 模式：Approval / Interrupt / Oversight / Confidence-based
 - 5 级风险分级（L0-L5）：从查天气到法律医疗
-- **LangGraph** `interrupt()` + `Command(resume)` + 6 大铁律（不要 try/except、每节点一次、节点重跑、可重入、JSON-serializable、thread_id 稳定）
+- LangGraph `interrupt()` + `Command(resume=...)`：同一线程从节点开头重入；同一任务中多次中断须保持调用顺序，不能吞掉中断信号。见[固定版源码与反例](course/index.html#harness-resume--interrupt)。
 - **OpenAI Agents SDK** 声明式 `needs_approval` + `RunState` 持久化 + sticky decision
 - **Microsoft AutoGen** 3 种 `human_input_mode`（NEVER / TERMINATE / ALWAYS）
 - **Claude Code** Hooks（PreToolUse 拦截 + bash 脚本，工业级 shell-based HITL）
@@ -1088,12 +1098,12 @@ agent_study/
 **6 个项目核心**
 | 项目 | 难度 | 时间 | 覆盖单元 | 简历价值 |
 |------|------|------|----------|----------|
-| **P1 ReAct 原型** | ⭐ | 20-30h | U1/U3/U5/U6/U-DL | ★★★ |
-| **P2 RAG 知识库** | ⭐⭐ | 30-40h | U2/U4/U8/U15/U16/U19/U22/U31 | ★★★★ |
-| **P3 Multi-Agent 协作** | ⭐⭐⭐ | 40-50h | U9/U11/U13/U22/U31/U36 | ★★★★★ |
-| **P4 Computer Use / GUI Agent** | ⭐⭐⭐ | 40-50h | U17/U20/U25/U29/U34 | ★★★★★ |
-| **P5 Reasoning + Tool Use** | ⭐⭐⭐ | 30-40h | U24/U6/U7/U9/U28 | ★★★★★ |
-| **P6 Long-Running + Loop Engineering** | ⭐⭐⭐⭐ | 60-80h | U21/U22/U23/U27/U29/U33/U37/U40 | ★★★★★ |
+| [**P1 ReAct 原型**](projects/react-agent/README.md) | ⭐ | 20-30h | U1/U3/U5/U6/U-DL | ★★★ |
+| [**P2 RAG 知识库**](projects/rag-assistant/README.md) | ⭐⭐ | 30-40h | U2/U4/U8/U15/U16/U19/U22/U31 | ★★★★ |
+| [**P3 Multi-Agent 协作**](projects/multi-agent/README.md) | ⭐⭐⭐ | 40-50h | U9/U11/U13/U22/U31/U36 | ★★★★★ |
+| [**P4 Computer Use / GUI Agent**](projects/gui-agent/README.md) | ⭐⭐⭐ | 40-50h | U17/U20/U25/U29/U34 | ★★★★★ |
+| [**P5 Reasoning + Tool Use**](projects/reasoning-tools/README.md) | ⭐⭐⭐ | 30-40h | U24/U6/U7/U9/U28 | ★★★★★ |
+| [**P6 Long-Running + Loop Engineering**](projects/long-running/README.md) | ⭐⭐⭐⭐ | 60-80h | U21/U22/U23/U27/U29/U33/U37/U40 | ★★★★★ |
 
 **校招推荐组合**（3 个月，2.5h/天）：
 +- **M1**：P1 ReAct 原型
@@ -1114,15 +1124,15 @@ agent_study/
 
 **笔记/资料**：`notes/concept-notes/U41-AgentProjectPath.md`
 
-#### U42 · 面试真题与学习顺序（校招向）
+#### U42 · 校招练习与项目证据
 
-**核心问题**：校招 Agent 工程岗怎么高效准备？41 单元的学习顺序怎么排？真实面试会问什么、怎么答？
+**核心问题**：怎样把学习成果变成可以复跑和追问的项目证据？
 
 **必学概念**
 +- **校招画像**：主流 Agent 团队（OpenAI / Anthropic / Manus / 智谱 / 字节 Coze / Cursor 等）
 +- **面试流程**：简历 → 初面（LeetCode + 概念 + 项目）→ 终面（系统设计 + 行为）
-+- **41 单元学习顺序**：4 阶段（基础 / 核心 / 差异化 / 深度）+ 3 个月时间预算
-+- **真实面试真题 Top 29**：按主题（LLM 基础 / Prompt / RAG / Agent / 推理 / 后训练 / 生产 / 行为）
+- 按 [课程映射](course/MAPPING.md) 补先修与复习 43 个单元。
+- 按主题练习常见问法，用自己的 trace、失败样例和复跑命令回答。
 +- **Top 30 必读论文**：按主题整理（LLM / Agent 范式 / RAG / Reasoning / Memory / Context / Multi-Agent / Coding / Safety / Regulation）
 +- **简历策略**：3 大模块 + STAR 模板 + 量化指标
 +- **阶段自测 Checklist**：每阶段完成检验
@@ -1136,7 +1146,7 @@ agent_study/
 | W5-6 | 阶段 2 后半 + 阶段 3 选 1 | 1 个差异化亮点（Reasoning / 后训练 / Guardrails） |
 | W7-8 | 阶段 4 + U41 项目 | 2-3 个端到端项目 |
 | W9-10 | 模拟面试 + 刷题 | 至少 5 场 mock interview |
-| W11-12 | 投递 + 真面试 | 拿到 offer |
+| W11-12 | 投递与复盘 | 记录有效反馈并修订项目讲解 |
 
 **必读资料**
 +- [datawhale/hello-agents 面试题总结](https://github.com/datawhalechina/hello-agents/blob/main/Extra-Chapter/Extra01-面试问题总结.md) — 中文 Agent 面试最全
@@ -1252,7 +1262,7 @@ agent_study/
 
 ## 深度学习 / RL / 微调：要不要学？
 
-**简短答案：不是重心，有余力再补。**
+**以下是原 Agent 应用方向的建议。** 模型算法/微调和推理工程有不同深度，请优先读页首对应的岗位路线。
 
 Agent 工程岗的核心竞争力是**系统设计 + Prompt + API 调用**，不需要自己训练模型。
 
@@ -1567,45 +1577,16 @@ LangGraph = 添加 Cycles + 状态机 + 人机交互 → 真正可编程 Agent
 
 ---
 
-### 六、各框架快速启动
+### 六、框架练习入口
 
-```python
-# ======== CrewAI（最快）=======
-from crewai import Agent, Task, Crew
+先走通本地工具循环，再选择框架做同一任务。保留学习路线中的正常、缺资料和歧义用例，用 trace 对比模型和运行时的分工。框架练习依赖各自的 SDK、模型或服务配置。 [本地验收](roadmap/phase-1-fundamentals.md#4-独立扩展并验收)
 
-writer = Agent(role="写作助手", goal="写文章", backstory="资深编辑", tools=[])
-reviewer = Agent(role="审核专家", goal="审核文章", backstory="严格审稿", tools=[])
-
-crew = Crew(agents=[writer, reviewer], tasks=[], process="sequential")
-result = crew.kickoff()
-
-# ======== smolagents（最简）=======
-from smolagents import CodeAgent, LocalAgent
-
-agent = CodeAgent(model="gpt-4o-mini", tools=[])
-result = agent.run("帮我写一个排序算法")
-
-# ======== LangGraph（最全）=======
-from langgraph.graph import StateGraph, END
-from typing import TypedDict
-
-class State(TypedDict):
-    input: str
-    output: str
-
-graph = StateGraph(State)
-graph.add_node("process", lambda state: {"output": f"处理: {state['input']}"})
-graph.set_entry_point("process")
-graph.add_edge("process", END)
-app = graph.compile()
-result = app.invoke({"input": "hello"})
-
-# ======== AutoGen（微软）=======
-
-assistant = AssistantAgent("assistant", llm_config={"model": "gpt-4o-mini"})
-user = UserProxyAgent("user")
-user.initiate_chat(assistant, message="帮我写一个快速排序")
-```
+| 框架 | 从这里开始 |
+| --- | --- |
+| LangChain / LangGraph | [工具、检索和状态图](tools/langchain-guide.md) |
+| CrewAI | [角色与任务分工](tools/crewai-guide.md) |
+| AutoGen | [消息与会话组织](tools/autogen-guide.md) |
+| smolagents | [工具驱动与代码驱动](tools/smolagents-guide.md) |
 
 ---
 
@@ -1622,7 +1603,7 @@ user.initiate_chat(assistant, message="帮我写一个快速排序")
 | U5 | ReAct 范式 | `notes/concept-notes/U5-ReAct范式.md` | `tools/langchain-guide.md` | `notes/interview-qa/agent-core.md` |
 | U6 | Tool Use 与 Function Calling | `notes/concept-notes/U6-ToolUse与FunctionCalling.md` | `tools/langchain-guide.md`, `tools/smolagents-guide.md` | `notes/interview-qa/agent-core.md` |
 | U7 | Planning 与 Reasoning | `notes/concept-notes/U7-Planning与Reasoning.md` | `tools/langchain-guide.md` | `notes/interview-qa/agent-core.md` |
-| U41 | Agent 全栈项目学习路线 | `notes/concept-notes/U41-AgentProjectPath.md` | — | — |
+| U8 | Memory 与 Reflection | [U8 笔记](notes/concept-notes/U8-Memory与Reflection.md) | `tools/langchain-guide.md` | `notes/interview-qa/agent-core.md` |
 | U9 | Multi-Agent 系统 | `notes/concept-notes/U9-MultiAgent系统.md` | `tools/langchain-guide.md`, `tools/crewai-guide.md`, `tools/autogen-guide.md` | `notes/interview-qa/frameworks.md`, `notes/interview-qa/coding-agent.md` |
 | U10 | Agent 评估与安全 | `notes/concept-notes/U10-Agent评估与安全.md` | — | `notes/interview-qa/agent-core.md`, `notes/interview-qa/coding-agent.md` |
 | U11 | Memory 框架对比 | `notes/concept-notes/U11-Memory框架对比.md` | `tools/langchain-guide.md`, `tools/llamaindex-guide.md` | `notes/interview-qa/memory-frameworks.md` |
@@ -1655,5 +1636,6 @@ user.initiate_chat(assistant, message="帮我写一个快速排序")
 | U38 | Context 管理深入 | `notes/concept-notes/U38-ContextManagement.md` | — | — |
 | U39 | Permission & Auto Mode | `notes/concept-notes/U39-Permission.md` | — | — |
 | U40 | Verification / Adversarial Review | `notes/concept-notes/U40-Verification.md` | — | — |
-| U41 | Agent 全栈项目学习路线 | `notes/concept-notes/U41-AgentProjectPath.md` | — | — |
+| U41 | Agent 全栈项目学习路线 | [U41 笔记](notes/concept-notes/U41-AgentProjectPath.md) | — | — |
+| U42 | 校招练习与项目证据 | [U42 笔记](notes/concept-notes/U42-InterviewGuide.md) | — | [面试题索引](notes/interview-qa/README.md) |
 | U-DL | 深度学习扫盲 | `notes/concept-notes/UD-DL深度学习扫盲.md` | — | — |

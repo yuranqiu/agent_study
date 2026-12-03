@@ -1,0 +1,4 @@
+{
+  "course-guide": {"source_id": "course-books", "priority": 2, "first_draft_days": 14},
+  "journal-guide": {"source_id": "journals", "priority": 1, "first_draft_days": 17}
+}

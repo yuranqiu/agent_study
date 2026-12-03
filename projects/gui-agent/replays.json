@@ -1,0 +1,15 @@
+{
+  "lookup": [
+    {"target": "search-button", "x": 160, "y": 120},
+    {"target": "course-button", "x": 160, "y": 180}
+  ],
+  "register": [
+    {"target": "search-button", "x": 160, "y": 120},
+    {"target": "course-button", "x": 160, "y": 180},
+    {"target": "register-button", "x": 160, "y": 240}
+  ],
+  "drift": [
+    {"target": "search-button", "x": 160, "y": 120},
+    {"target": "course-button", "x": 160, "y": 120}
+  ]
+}

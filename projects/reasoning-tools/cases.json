@@ -1,0 +1,17 @@
+{
+  "single": {
+    "question": "课程教材续借一次后总借期是多少天？",
+    "source_ids": ["course-books"],
+    "demo_offsets": [0]
+  },
+  "compare": {
+    "question": "普通图书和课程教材同一天借出，各续借一次后哪一类先到期？相差几天？",
+    "source_ids": ["general-books", "course-books"],
+    "demo_offsets": [0, 0, 1]
+  },
+  "split": {
+    "question": "普通图书和课程教材同一天借出，各续借一次后哪一类先到期？相差几天？",
+    "source_ids": ["general-books", "course-books"],
+    "demo_offsets": [-1, 0, 1]
+  }
+}

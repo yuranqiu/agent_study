@@ -1,6 +1,6 @@
 # Tool Guide · A2A (Agent-to-Agent Protocol)
 
-> 覆盖：概念 / Agent Card / 快速写 Server/Client / 与 MCP 区分 / 面试高频问法
+> 延伸导读：概念 / Agent Card / Server 与 Client 架构 / 与 MCP 区分 / 面试问法。下方 SDK 调用是历史示意，不是当前版本的可运行保证。开始互操作前按 [A2A 官方规范](https://a2a-protocol.org/latest/specification/) 确定双方版本，再按对应 SDK 的 quickstart。
 
 ---
 

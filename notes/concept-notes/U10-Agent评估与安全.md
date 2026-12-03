@@ -62,7 +62,7 @@ Agent 能不能完成给定任务。
 
 | 数据集 | 任务类型 | 特点 |
 |--------|---------|------|
-| [SWE-bench](https://arxiv.org/abs/2310.06770) | GitHub Issue 修复 | 真实代码任务，客观可判 |
+| [SWE-bench](https://arxiv.org/abs/2310.06770v3) | GitHub Issue 修复 | 真实代码任务，按指定测试自动判补丁 |
 | [AgentGym](https://arxiv.org/abs/2406.12023) | 多任务（web/code/tool） | 统一环境，统一评测 |
 | [WebArena](https://github.com/web-arena-x/webarena) | Web 交互 | 真实网站，多步任务 |
 | [MiniWob++](https://github.com/google-deepmind/rcs/tree/main/miniwob-plusplus) | UI 操作 | 简单但可控的 web 任务 |
@@ -70,15 +70,7 @@ Agent 能不能完成给定任务。
 
 ### 3.2 SWE-bench 详解
 
-**设计思路**：
-- 收集真实 GitHub Issue + PR patches
-- Agent 需要理解 Issue → 定位代码 → 修改 → 提交
-- 评判标准：修改后的代码能否通过测试
-
-**为什么重要**：
-- 任务真实（不是模拟的）
-- 可自动评判（有测试用例）
-- 发现当前 Agent 的能力边界（多数 Agent 完成率 < 30%）
+给定真实 issue 与固定仓库基线，提交候选 diff，由评测方的测试同时检查修复行为和已覆盖的回归。分数是目标任务中的已解决比例，不是所有代码行为的正确率，也没有跨版本通用的「多数 Agent 成绩」。按[课程导读](../../course/index.html#harness-swe-bench)对读两组测试、评测环境和报告。
 
 ### 3.3 Human Evaluation
 
@@ -204,7 +196,7 @@ Agent 决策链路长，出问题后需要能解释"为什么这么做"。
 ## 完成 Gate 检验
 
 1. **Q1**：Agent 评估的三个核心指标是什么？怎么计算？
-2. **Q2**：SWE-bench 的设计思路是什么？为什么它比人工评测更可靠？
+2. **Q2**：SWE-bench 怎样读一份候选补丁的成绩？哪些行为和故障不能只看分数判断？
 3. **Q3**：Prompt 注入的防御思路是什么？哪个方法最可靠？
 4. **Q4**：给一个 ReAct Agent 加 trace log 和 max_iterations 限制，并验证超时时抛出异常。
 
@@ -215,7 +207,7 @@ Agent 决策链路长，出问题后需要能解释"为什么这么做"。
 - [ ] 给自己的 ReAct Agent 加 trace log，跑通后查看每一步的 Thought
 - [ ] 给 Agent 加 max_iterations 限制（设为 5），验证超时时抛出异常
 - [ ] 尝试 Prompt 注入攻击，看 Agent 是否泄露内部信息
-- [ ] 用 SWE-bench 或 WebArena 的子集体验一次 Agent 评测（可选，有环境再试）
+- [ ] 只读 [SWE-bench 报告例](../../course/index.html#harness-swe-bench--report)，写出分子、分母与两种无评分的原因。
 
 ---
 
@@ -243,61 +235,17 @@ Agent 决策链路长，出问题后需要能解释"为什么这么做"。
 
 ## 8. SWE-bench 评测体系深度
 
-> **SWE-bench**（Software Engineering Benchmark）是 2024 以来 Agent 评测的事实标准。
-
 ### 8.1 SWE-bench 系列
 
-| Benchmark | 规模 | 难度 | 适用 |
-|-----------|------|------|------|
-| **SWE-bench Verified** | 500 | human-verified | 论文/benchmark 报告 |
-| **SWE-bench Lite** | 300 | 简单 subset | 快速验证 |
-| **SWE-bench Multimodal** | 517 | 含 UI 任务 | 前端 agent |
-| **SWE-bench Verified-X** | 500 | 多语言 | non-English agent |
-
-**核心任务**：给定 GitHub issue + repo 快照，agent 写出能解决问题的 patch。
+看的是明确的 split，而非产品名或总行数：[原论文 §2](https://arxiv.org/html/2310.06770v3#S2) 的 Full 测试集是 2,294 题，面向更自包含功能修复的 Lite 测试集是 300 题；[Verified 发布说明](https://openai.com/index/introducing-swe-bench-verified/) 的 500 题来自原测试集的人工筛选。三者不可直接换分母；多语言与多模态基准也不是 Verified 的别名。
 
 ### 8.2 SWE-bench 评测流程
 
-```python
-# 用 SWE-bench 官方 SDK 评测
-from swebench import SWEBench
+此处原有的 `SWEBench` 类是伪接口，不是所核对版本支持的 SDK。官方评测器接收已生成的 `model_patch`，不代管自定义 Agent 的修复循环。读[固定源码和格式题](../../course/index.html#harness-swe-bench)：分开 issue、基线、参考实现、测试补丁和候选，再核对报告里的回归、未应用、疑似环境故障。
 
-bench = SWEBench(
-    dataset="princeton-nlp/SWE-bench_Lite",
-    split="test",
-    instance_ids=["django__django-12345"],  # 选 specific instance
-)
+### 8.3 读成绩前先对齐口径
 
-# 跑你的 agent
-for instance in bench:
-    # 1. 给 agent 准备环境（git checkout + install deps）
-    env = prepare_env(instance)
-    # 2. 让 agent 修 issue
-    patch = your_agent.generate_patch(
-        repo=instance.repo,
-        base_commit=instance.base_commit,
-        issue=instance.problem_statement,
-        env=env,
-    )
-    # 3. 应用 patch
-    apply_patch(env, patch)
-    # 4. 跑官方 test
-    passed = run_tests(env, instance.test_patch)
-    instance.record_result(passed=passed)
-print(bench.report())
-```
-
-### 8.3 SWE-bench Verified SOTA（2026）
-
-| Agent | 准确率 | 成本 / task |
-|-------|--------|------------|
-| Claude Code + Sonnet 4.5 | 75% | $0.50 |
-| Codex CLI + o3 | 72% | $1.20 |
-| Devin (Cognition) | 65% | $2.00 |
-| AutoCodeRover | 47% | $0.20 |
-| SWE-Agent (开源) | 35% | $0.10 |
-
-**校招目标**：跑 SWE-bench Lite 30%+ 准确率 = 简历加分项。
+未标版本、评测配置和一方报告的分数与成本，不应当作排名或简历门槛。用相同题目、模型、预算和裁判比较策略，并解释哪些实例没有有效得分；有无达到该基准的测试标准，也不是能否人工合并或生产部署的结论。
 
 ---
 
@@ -420,24 +368,6 @@ def safe_user_input(text):
 
 ---
 
-## 12. 实战：从 0 到 SWE-bench Verified 跑通
+## 12. 延伸研读：从候选补丁追到报告
 
-```bash
-# 1. 安装
-pip install swebench docker
-
-# 2. 准备 docker
-docker pull swebench/eval:latest
-
-# 3. 选 instance
-swebench subset princeton-nlp/SWE-bench_Lite --instance-ids django__django-12345
-
-# 4. 跑你的 agent
-swebench run --agent your_agent_module --instance-id django__django-12345
-
-# 5. 报告
-swebench report
-# 你的 agent 在 Lite 上: 32% (15/47)
-```
-
-**生产级目标**：SWE-bench Verified 60%+ = 简历强加分。
+原示例混用了 Lite 与 Verified、占位实例和未注明来源的分数，不是可复现的官方流程。[读固定评测器和自拟记录](../../course/index.html#harness-swe-bench--report)即可完成本节；无需安装、复刻或跑分。把纸上结论写成阅读与判分练习，不写成生产实绩。

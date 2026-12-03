@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>校图书馆自助台</title>
+  <style>
+    body { margin: 0; font: 16px system-ui, sans-serif; color: #20352d; background: #f0f6f2; }
+    main { margin: 24px; }
+    h1 { font-size: 24px; }
+    p { margin: 0; }
+    button { position: absolute; left: 48px; width: 224px; height: 40px; font: inherit; }
+    #search-button { top: 100px; }
+    #course-button { top: 160px; }
+    #register-button { top: 220px; }
+  </style>
+</head>
+<body>
+  <main data-screen="home">
+    <h1>校图书馆自助台</h1>
+    <section id="home">
+      <p>选择一项服务。</p>
+      <button id="search-button" data-next="catalog">查询借阅规则</button>
+    </section>
+    <section id="catalog" hidden>
+      <p>选择资料类别。</p>
+      <button id="course-button" data-next="rule">课程教材</button>
+    </section>
+    <section id="rule" hidden>
+      <p id="loan">等待加载借阅规则。</p>
+      <button id="register-button" data-next="registered">登记本次演练</button>
+    </section>
+    <section id="registered" hidden>
+      <p>本次演练已登记。</p>
+    </section>
+  </main>
+  <script>
+    const kiosk = document.querySelector('main');
+    for (const button of document.querySelectorAll('button[data-next]')) {
+      button.addEventListener('click', () => {
+        document.getElementById(kiosk.dataset.screen).hidden = true;
+        kiosk.dataset.screen = button.dataset.next;
+        document.getElementById(kiosk.dataset.screen).hidden = false;
+      });
+    }
+  </script>
+</body>
+</html>

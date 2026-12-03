@@ -17,8 +17,8 @@
 **核心特征**：
 - 在回答用户之前，先生成一段**长的内部 chain of thought**（推理链）
 - 推理时**使用大量 test-time compute**（更多 token，更多思考步骤）
-- 在数学、代码、科学、规划等任务上**显著超越 GPT-4o 类模型**
-- 用户**看不到**内部思考链（或者只能看到摘要）
+- 在部分数学、代码、科学等基准上取得改进，实际收益随任务、模型和预算变化
+- 不同接口可返回答案、推理摘要或推理字段，外部验证应依赖结果和工具证据
 
 代表模型：
 - **OpenAI o1 / o3 / o3-mini / o4-mini**
@@ -41,48 +41,38 @@
 Reasoning Model 引入了**第三个杠杆**：
 - **Test-time compute**（推理时用更多 token 思考）
 
-> "The more the model thinks, the better it answers." 
-
-OpenAI o1 内部已经验证：在数学竞赛 AIME、博士级科学问答 GPQA、Codeforces 编程等任务上，**o1 思考越久，准确率越高**。这是 LLM 领域第一次有"inference-time scaling" 的明确证据。
+o1 报告中的若干基准显示更多推理预算可以提升该配置的总体成绩。单个样本仍可能随着预算增加而变错。评估需同时记录准确率、延迟和费用。 [Learning to Reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/)
 
 ### 2.2 对 Agent 设计的影响
 
-**改写 Agent 工作流**：
-
-| 旧范式（GPT-4o 时代） | 新范式（Reasoning Model 时代） |
-|------------------------|-------------------------------|
-| Agent 自己做 planning | 让 Reasoning Model 内部做深度推理 |
-| 多个 ReAct step 串起来 | 一个 deep think 直接出 plan |
-| Prompt 复杂 + Few-shot | Prompt 简洁（模型自带思考能力） |
-| 实时性优先 | 质量优先（允许秒级-分钟级等待） |
-| Function calling 频繁 | 思考完一次，action 步骤更少更准 |
-
-**关键洞察**：Reasoning Model 改变了"Agent Loop"的形状——**ReAct 的循环次数变少了，但每次循环的"思考"成本变高了**。
+可以把复杂决策交给推理预算较高的模型，同时由外部循环继续处理取证、工具观察、权限和停止条件。记录生成和工具的轮次，用 trace 检查增加计算后是否真正减少了无效动作。
 
 ### 2.3 实际影响
 
-- **SWE-bench Verified 排行榜**：2024 末到 2025 初，Reasoning Model 把 coding agent 准确率从 ~30% 拉到 ~70%
-- **数学 / 科学问答**：从 GPT-4o 的 ~50% 拉到 o1 的 ~90%+
-- **多步规划任务**：Reasoning Model 几乎不需要外部 planner，自己就能拆解
+- 比较代码修复成绩时固定 SWE-bench 子集、harness、工具与预算。
+- 数学或科学结果注明基准版本、采样次数、判分方式和分母。
+- 在多步任务里检查后续动作是否还有未取到的证据、需补的权限或外部状态。
 
 ---
 
 ## 3. Reasoning Model 怎么用
 
-### 3.1 OpenAI o1/o3 API 用法
+### 3.1 OpenAI o1/o3 API 历史示例
+
+这一节的型号、SDK 和配置需要按当前可用版本核对。以下片段用于阅读接口形状。
 
 ```python
 from openai import OpenAI
 client = OpenAI()
 
-# 关闭 reasoning effort（适合低延迟场景）
+# 请求较低推理预算（支持的模型才接受这个设置）
 response = client.chat.completions.create(
     model="o3-mini",
     messages=[{"role": "user", "content": "解这道数学题：..."}],
     reasoning_effort="low",  # low / medium / high
 )
 
-# 高 reasoning effort（更准但更慢）
+# 请求较高推理预算，效果通过固定样本对照
 response = client.chat.completions.create(
     model="o1",
     messages=[{"role": "user", "content": "..."}],
@@ -90,7 +80,7 @@ response = client.chat.completions.create(
 )
 ```
 
-`reasoning_effort` 参数控制思考预算（low / medium / high），等价于控制 test-time compute 投入。
+`reasoning_effort` 表达供应商特定的推理设置。搜索、重复采样与工具调用也会消耗测试时计算。
 
 ### 3.2 DeepSeek R1 实战
 
@@ -133,7 +123,7 @@ response = client.messages.create(
 
 ### 3.4 Anthropic Prompt 缓存 + Extended Thinking
 
-可以组合使用：**prompt caching 节省 input token，extended thinking 用更多 output token 思考**——这是生产推理 Agent 的最佳实践之一。
+可在支持的接口组合缓存与推理设置。按供应商规则分别统计缓存命中的输入费用、可见输出和推理计量，避免重复计费。
 
 ---
 
@@ -143,10 +133,10 @@ response = client.messages.create(
 
 | 任务 | 推荐 | 理由 |
 |------|------|------|
-| 闲聊 / 简单 QA | 标准 LLM（GPT-4o / Claude 3.5） | Reasoning Model 慢且贵 |
-| 数学 / 科学 / 编程 | Reasoning Model | 显著优势 |
-| 多步规划 / 决策 | Reasoning Model | 能内部拆解 |
-| 实时对话（< 1s 响应） | 标准 LLM | 延迟太大 |
+| 闲聊 / 简单 QA | 从低预算配置开始 | 测准确率和响应时间 |
+| 数学 / 科学 / 编程 | 对比推理预算 | 用独立样本测可靠性 |
+| 多步规划 / 决策 | 分层预算、保留动作验证 | 观察遗漏与无效轮次 |
+| 实时对话 | 按服务延迟目标实测 | 同时报首 token 与总延迟 |
 | Agent 中的"思考者"角色 | Reasoning Model | 见下文 |
 | Agent 中的"快执行"角色 | 标准 LLM | 见下文 |
 
@@ -189,22 +179,17 @@ def smart_solve(question):
     return quick_answer
 ```
 
-节省 token 成本：90% 的简单问题用快模型，10% 的难题升级到推理模型。
+按工具证据缺失、结构错误或核对失败等可观测条件升级。用真实路由比例和两段调用的合计用量计算成本。
 
 ### 4.4 推理模型 + RAG
 
 Reasoning Model 配合 RAG：
-- **检索阶段用快模型**（embed + ANN 检索）
-- **生成阶段用推理模型**（深度合成 + 引用核对）
-
-Reasoning Model 擅长**多跳推理 + 引用验证**，特别适合复杂 RAG。
+- 检索阶段先按任务需要选择词项、向量或混合方式。
+- 生成阶段比较不同预算对合成质量的影响，另用来源级断言核对引用。
 
 ### 4.5 推理模型 + Tool Use
 
-OpenAI o1 / o3 / DeepSeek R1 都支持 tool use，但要注意：
-- **Reasoning Model 的 tool call 之前会有内部思考**（看不到）
-- **不要在 Reasoning Model 上做频繁的小 tool call**（每次都要重新思考）
-- **适合"少而精"的 tool use**——一次深度推理后做关键 tool 调用
+以下模型是历史例子，不是当前供应商能力承诺。是否支持工具、推理预算或流式输出，取决于具体模型、供应商和接口版本。逐轮工具调用可能增加模型与工具等待时间；先按任务依赖设计，再用 trace 核对开销。
 
 ---
 
@@ -212,12 +197,10 @@ OpenAI o1 / o3 / DeepSeek R1 都支持 tool use，但要注意：
 
 | 局限 | 说明 |
 |------|------|
-| **慢** | 思考一次可能 10s-60s+，不适合实时场景 |
-| **贵** | o1 的 API 价格是 GPT-4o 的 5-10 倍，R1 因为开源便宜很多 |
-| **不可控** | 你看不到内部思考，只能调 `reasoning_effort` |
-| **不能保证正确** | 还是可能犯错，只是比标准 LLM 错得少 |
-| **streaming 弱** | 思考过程往往不能流式（一次性返回），影响 UX |
-| **对 prompt 敏感度低** | 复杂 prompt engineering 收益变小，反而简化 |
+| **延迟与成本** | 推理预算、并发、API 费率、工具依赖都会影响结果，需实测任务分组与分位数 |
+| **可观察性和流式行为** | 内部推理、摘要、可见答案与工具事件的返回行为不同，按 API 和模型核对；trace 应依赖外部可核验事件 |
+| **不能保证正确** | 检查可核对的工具证据；预算增加或多数投票也可能放大同类错误 |
+| **提示仍重要** | 固定任务约束与验收，比较提示和推理设置，别用单次结果推断泛化 |
 
 > **关键洞察**：Reasoning Model 不是"更好的 LLM"，是**不同范式的 LLM**。它替代不了一切，需要根据任务选型。
 
@@ -232,16 +215,16 @@ OpenAI o1 / o3 / DeepSeek R1 都支持 tool use，但要注意：
   → 与 pre-training scaling law 不同，test-time compute scaling 指**推理时用更多计算**（更多思考 token、更多搜索路径、更多 self-consistency）能换来更高准确率。o1 在 AIME、GPQA、Codeforces 等任务上验证了这一点。
 
 - **Q：Agent 怎么用 Reasoning Model？**
-  → 三种模式：① 双模型协作（Thinker + Doer）② Cascade（先快后慢）③ 推理模型 + RAG/Tool（深度合成 + 关键工具调用）。**不要**用 Reasoning Model 做频繁的小 tool call。
+  → 可比较双模型分工、验证失败后升级以及带工具的推理过程。用 trace 对照正确性、实际工具等待和轮次。
 
 - **Q：Reasoning Model 有什么局限？**
-  → 慢（10s-60s+）、贵（API 价格 5-10x）、不可控（看不到内部）、对 prompt engineering 收益小、streaming 弱。
+  → 准确性、工具选择、延迟、费用和流式行为随模型与任务而变。保留同一批独立样本，比较真实结果和计量，再决定是否升级路由。
 
 - **Q：o1 / o3 / R1 / Claude 3.7 Thinking 怎么选？**
-  → 闭源：OpenAI o1/o3（最强）、Claude 3.7 Extended Thinking（agent 友好）、Gemini 2.5 Thinking（多模态）。开源：DeepSeek R1（性价比）、Qwen QwQ/Qwen3（中文友好）。
+  → 先筛掉不满足模态、授权或延迟目标的配置，再用固定验证集比较正确率、拒答、工具行为和单次成本。
 
 - **Q：ReAct 还需要吗？Reasoning Model 是不是替代了 ReAct？**
-  → 不替代，但改变了 ReAct 的形状。Reasoning Model 让单次 step 更准，所以 ReAct 的循环次数变少。**Hybrid**：Reasoning Model 内部推理 + 标准 LLM/ReAct 做执行。
+  → ReAct 处理实际动作和外部观察。推理预算可以影响动作选择；循环仍按观察推进，直到验收、拒绝或耗尽预算。
 
 ---
 
@@ -262,7 +245,7 @@ OpenAI o1 / o3 / DeepSeek R1 都支持 tool use，但要注意：
 
 ## 8. 练习
 
-1. **对比实验**：用同一道 AIME 数学题，分别用 GPT-4o / o1 / DeepSeek R1 解，记录正确率和延迟
+1. **离线基线**：运行 P5 的 `compare` 和 `split`，分别核对 24 天（两票）和 `no_consensus`；把预算改为两轮，检查工具结果出现后仍无最终票。
 2. **reasoning_effort 调参**：用 o3-mini 跑同一题，分别设 `reasoning_effort="low"` 和 `"high"`，对比准确率/成本/延迟
 3. **Cascade 实现**：实现一个"先 GPT-4o 试，置信度低升级 o1" 的 Cascade Agent
 4. **Thinker + Doer**：用 o1 做架构设计，用 GPT-4o-mini 做后续代码生成，对比纯 GPT-4o 的方案
@@ -276,8 +259,8 @@ OpenAI o1 / o3 / DeepSeek R1 都支持 tool use，但要注意：
 | 关联单元 | 关系 |
 |----------|------|
 | U1 LLM 基础 | Reasoning Model 是 LLM 发展的新范式，补充 next-token prediction 视角 |
-| U3 Prompt Engineering | Reasoning Model 让 prompt 简化（模型自带思考），但 system prompt 仍重要 |
-| U5 ReAct 范式 | **Reasoning Model 改变了 ReAct 的形状**——单步更深，循环更少 |
+| U3 Prompt Engineering | 固定任务定义、工具约束和验收后比较提示与推理设置 |
+| U5 ReAct 范式 | 推理预算影响决策，工具回填与停止仍由外部循环管理 |
 | U7 Planning & Reasoning | Reasoning Model 内部自带 planning 能力，可部分替代外部 planner |
 | U9 Multi-Agent | 双模型协作（Thinker + Doer）是一种 Multi-Agent 模式 |
 | U20 编程 Agent 内部原理 | SWE-bench 排行榜上 Reasoning Model 已经把 coding agent 推到新高度 |

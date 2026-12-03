@@ -1,6 +1,6 @@
 # U27 · Goal Engineering（目标工程）
 
-> **核心问题**：怎么把"用户的模糊意图"转化成 Agent 可执行的"明确目标"？为什么目标定义的质量决定了 Agent 90% 的表现？
+> **核心问题**：如何把模糊意图转化成可执行目标，说明如何验收、何时停止，以及遇到阻塞怎么办？
 > **预计学时**：3h
 > **对应 Phase**：Phase 2 / Phase 3
 > **状态**：2026 新兴概念（cobusgreyling 兄弟项目，与 Loop Engineering 互补）
@@ -243,7 +243,7 @@ Cobus Greyling 发布的 [stack cookbook](https://github.com/cobusgreyling/goal-
   → 4 层结构（lifetime → strategic → milestone → task）+ SMART + 机器可验证的 acceptance criteria + 显式 out of scope + failure plan。
 
 - **Q：为什么 Agent 经常做错事？**
-  → 90% 的失败来自 goal 定义不清：模糊 / 不可验证 / 边界不明 / 没 failure plan。修复方法：Goal Engineering。
+  → 先查目标是否模糊、不可验证或边界不明，再借 trace 区分证据、模型决策和执行故障。目标不清是常见原因之一，不存在跨任务通用的失败比例。
 
 - **Q：Acceptance criteria 怎么写？**
   → 必须是机器可验证的：测试 / E2E / 命令输出 / 性能指标。**不要**写"代码看起来对"。

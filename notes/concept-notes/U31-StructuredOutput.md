@@ -9,7 +9,7 @@
 
 ## 1. 为什么 Structured Output 重要
 
-Agent 工程的 80% 时间花在**解析 LLM 输出**上。如果 LLM 输出不稳定：
+LLM 输出进入工具调用或数据流水线之前，解析与验证直接影响下游能否继续。常见失败包括：
 - Tool calling 失败（schema 不匹配）
 - 数据 pipeline 断裂（解析报错）
 - 下游系统崩溃（类型错乱）
@@ -37,7 +37,7 @@ Level 1: 基础 Prompt
     └─ "Please output JSON"
 ```
 
-**Level 越高，可靠性越高，成本越高**。生产系统通常用 Level 3 + Level 2 组合。
+这些是常见手段，可以组合。提示说明所需形状，生成约束减少格式错误，运行时验证负责处理失败、事实与权限。成本和效果取决于实现和任务。
 
 ---
 
@@ -150,7 +150,7 @@ with model.session() as session:
 LangChain 也支持 Pydantic：
 
 ```python
-from langchain_core.pydantic_v1 import BaseModel
+from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
 
 class User(BaseModel):
@@ -167,12 +167,13 @@ user = llm.invoke("John is 30 years old")
 
 ### 5.1 OpenAI Structured Outputs
 
-OpenAI 2024-08 推出，**100% schema 遵循**（不是概率，是 constrained decoding）。
+在所选 API、模型和 schema 子集支持的前提下，严格模式对正常生成做约束。拒绝、截断、API 错误要独立处理，结构合法也不保证业务正确。以下是 Chat Completions 的历史示例，使用前核对模型可用性。
 
 ```python
+import json
 from openai import OpenAI
-client = OpenAI()
 
+client = OpenAI()
 response = client.chat.completions.create(
     model="gpt-4o-2024-08-06",
     messages=[{
@@ -192,21 +193,27 @@ response = client.chat.completions.create(
                 "required": ["name", "age"],
                 "additionalProperties": False,
             },
-            "strict": True,  # ← 关键：100% 保证 schema
+            "strict": True,  # 对支持的 schema 约束正常返回
         },
     },
 )
 
-user = json.loads(response.choices[0].message.content)
+choice = response.choices[0]
+if choice.message.refusal:
+    raise ValueError("模型拒绝了请求")
+if choice.finish_reason != "stop" or choice.message.content is None:
+    raise ValueError(f"未得到完整对象：{choice.finish_reason}")
+user = json.loads(choice.message.content)
+# 下游使用前检查姓名和年龄能否从输入原文得到。
 ```
 
 **关键区别**：
-- 旧 `json_object` mode：只是 prompt 引导，**模型可以输出任何 JSON**
-- 新 `json_schema` + `strict: True`：constrained decoding，**token-level 约束**
+- `json_object` 模式针对 JSON 语法，不要求符合业务字段的 schema。仍要处理截断。
+- `json_schema` + `strict: True` 约束正常输出匹配受支持的 schema 子集。之后还要核对事实和权限。
 
 ### 5.2 Anthropic Tool Use (structured)
 
-Anthropic 用 tool use 实现 structured output：
+工具声明描述预期参数结构。下面用历史 Tool Use 接口演示提取字段，实际启用方式和支持的 schema 以使用的版本为准。
 
 ```python
 import anthropic
@@ -226,14 +233,21 @@ tools = [{
 }]
 
 response = client.messages.create(
-    model="claude-3-5-sonnet-20241022",
+    model="claude-3-5-sonnet-20241022",  # 历史型号
+    max_tokens=256,
     tools=tools,
     tool_choice={"type": "tool", "name": "extract_user"},
     messages=[{"role": "user", "content": "John is 30 years old"}],
 )
 
-# tool_use block 一定符合 input_schema
-tool_input = response.content[0].input
+if response.stop_reason != "tool_use":
+    raise ValueError(f"未完成工具请求：{response.stop_reason}")
+matching = [b.input for b in response.content
+            if b.type == "tool_use" and b.name == "extract_user"]
+if len(matching) != 1:
+    raise ValueError("提取请求应恰好有一条")
+tool_input = matching[0]
+# 消费前再做本地类型、取值范围和来源验证。
 ```
 
 ### 5.3 Gemini Function Calling
@@ -287,8 +301,8 @@ sql_grammar = Grammar("""
 """)
 
 generator = generate.cfg(models.transformers("Qwen/Qwen2.5-7B"), sql_grammar)
-query = generator("Find all users in the users table")
-print(query)  # "SELECT * FROM users"（合法 SQL）
+query = generator("Select the title column from the books table")
+print(query)  # 例如 SELECT title FROM books，仅显示生成文本
 ```
 
 ---
@@ -310,7 +324,7 @@ print(query)  # "SELECT * FROM users"（合法 SQL）
 
 ```python
 from pydantic import BaseModel, Field
-from typing import Literal
+from typing import Literal, Union
 import instructor
 from openai import OpenAI
 
@@ -319,28 +333,26 @@ class GetWeatherInput(BaseModel):
     city: str = Field(description="城市名，如'北京'、'上海'")
     unit: Literal["celsius", "fahrenheit"] = Field(default="celsius")
 
-class SendEmailInput(BaseModel):
-    to: str = Field(description="收件人邮箱")
-    subject: str = Field(description="邮件主题")
-    body: str = Field(description="邮件正文")
+class ReadRuleInput(BaseModel):
+    source_id: Literal["course-books", "general-books"]
 
 # 2. 让 LLM 选择调用哪个 tool
 client = instructor.from_openai(OpenAI())
 
 tool_call = client.chat.completions.create(
     model="gpt-4o",
-    response_model=Union[GetWeatherInput, SendEmailInput],  # ← 多个 tool 任选
+    response_model=Union[GetWeatherInput, ReadRuleInput],  # ← 多个 tool 任选
     messages=[{"role": "user", "content": "查一下北京天气"}],
 )
 
-# 3. 解析 + dispatch
-if isinstance(tool_call, GetWeatherInput):
-    result = weather_api(city=tool_call.city, unit=tool_call.unit)
-elif isinstance(tool_call, SendEmailInput):
-    result = email_api(to=tool_call.to, subject=tool_call.subject, body=tool_call.body)
+# 3. 先验证意图，再交给对应的只读工具。此例只预览候选参数。
+if isinstance(tool_call, GetWeatherInput) and tool_call.city == "北京":
+    print(tool_call.model_dump())
+else:
+    raise ValueError("本轮请求只允许查询北京天气")
 ```
 
-**关键**：用 Pydantic + Union，LLM 自动选择调用哪个 tool，**且 schema 100% 保证**。
+**关键**：Union 表达可接受的多种结构。仍须校验模型选的分支、结果字段和业务条件；结构正确不说明选对了工具。
 
 ---
 
@@ -411,7 +423,7 @@ tool = {"type": "function", "function": {"name": "get_weather", ...}}
 ### 10.2 多 tool 互斥（Union）
 
 ```python
-response_model = Union[GetWeather, SendEmail, Search]
+response_model = Union[GetWeatherInput, ReadRuleInput]
 ```
 
 ### 10.3 多 tool 并行（同 prompt 多个 tool）
@@ -420,7 +432,7 @@ response_model = Union[GetWeather, SendEmail, Search]
 # OpenAI parallel tool calls
 response = client.chat.completions.create(
     model="gpt-4o",
-    tools=[weather_tool, search_tool, email_tool],
+    tools=[weather_tool, search_tool],
     parallel_tool_calls=True,  # ← 一次返回多个 tool call
     messages=[...],
 )
@@ -443,10 +455,10 @@ class SubTask(BaseModel):
 ## 11. 面试视角
 
 - **Q：怎么保证 LLM 输出符合 schema？**
-  → 三层防线：① Provider 原生（OpenAI Structured Outputs / Anthropic Tool Use，token-level 约束） ② 库（Instructor / Outlines，constrained decoding 或自动重试） ③ 验证（Pydantic validator）。**生产必须三层都用**。
+  → 优先用已验证的输出约束，加上本地解析与验证。库可以帮助解析或重试，按接口与场景选择。拒绝、截断和业务不匹配需要各自的处理。
 
 - **Q：JSON mode 和 Structured Outputs 有什么区别？**
-  → JSON mode 只是 prompt 引导，模型**可能**输出任何 JSON。Structured Outputs（`strict: true`）用 constrained decoding 在 token level 屏蔽不合规 token，**100% 保证**符合 schema。
+  → JSON mode 关注 JSON 语法，严格结构化输出关注受支持的 schema。截断/拒绝没有正常对象，业务值与授权仍由应用校验。
 
 - **Q：Instructor 是什么？**
   → Instructor = Pydantic + LLM 库。提供自动 retry、Pydantic 验证 hook、流式输出、Union 模式（多 tool 互斥）。最小代码量接入 structured output。
@@ -454,8 +466,8 @@ class SubTask(BaseModel):
 - **Q：Outlines 和 Instructor 怎么选？**
   → Instructor 适合 OpenAI / Anthropic API。Outlines 适合本地模型（用 logit masking 在生成时屏蔽不合规 token）。功能有重叠，按部署场景选。
 
-- **Q：Agent tool call 怎么保证 schema 100% 可靠？**
-  → ① Tool schema 用 Pydantic 严格定义（带 validator） ② Provider 用 structured outputs（constrained decoding） ③ Post-hoc 用 Pydantic 验证 ④ 失败 retry + fallback。**只信 prompt 工程是不够的**。
+- **Q：如何检查 Agent 的工具参数？**
+  → 定义 schema；供应商支持时启用适用的约束；运行时检查解析、形状和业务/权限，再执行。为能修复的格式问题设置有限重试，对拒绝与截断分流处理。
 
 - **Q：怎么用 Pydantic 定义一个嵌套的 tool schema？**
   → 用嵌套 Pydantic model + `list[SubModel]` / `Union[Model1, Model2]`。OpenAI Structured Outputs 和 Instructor 都支持。
@@ -478,7 +490,7 @@ class SubTask(BaseModel):
 
 1. **Instructor 实战**：用 Pydantic 定义一个 User model，用 Instructor 抽取
 2. **Outlines 实战**：用本地 Qwen 模型 + Outlines 做 JSON 抽取
-3. **OpenAI Structured Outputs**：用 strict mode 定义 tool，验证 100% schema 遵循
+3. **OpenAI Structured Outputs**：选支持严格模式的版本，分别验收正常对象、拒绝或截断处理、格式正确但事实错误
 4. **多 tool Union**：定义 3 个互斥 tool，让 LLM 自动选
 5. **Validation hook**：写一个 Pydantic validator，校验 email 格式 + 长度限制
 6. **失败 retry + fallback**：实现一个 3 次重试 + 多 model fallback 的抽取器
@@ -489,8 +501,8 @@ class SubTask(BaseModel):
 
 | 关联单元 | 关系 |
 |----------|------|
-| U3 Prompt 工程 | JSON Mode 是 Level 1 prompt engineering，U31 升级到 Level 3/4 |
-| U6 Tool Use & Function Calling | U6 讲 tool definition 格式，U31 讲怎么保证 100% schema 遵循 |
+| U3 Prompt 工程 | U3 讲任务约定和示例，U31 讲约束生成与运行时校验 |
+| U6 Tool Use & Function Calling | U6 讲工具定义与回填，U31 讲正常输出约束和运行时校验 |
 | U14 DSPy | DSPy 用 Signature 定义 schema，是另一种 structured output 范式 |
 | U23 Harness Engineering | Structured Output 是 Harness 组件 8（Verification）的具体实现 |
 | U34 Guardrails | Guardrails 在 U31 之上加 input/output 验证 + 业务规则 |

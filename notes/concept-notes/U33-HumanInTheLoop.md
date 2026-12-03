@@ -148,24 +148,22 @@ resumed = app.stream_events(Command(resume=True), config=config, version="v3")
 **6 条 LangGraph interrupt 铁律**（必读）：
 
 1. **节点重跑原则**：resume 时，节点从**开头**重跑（不是从 interrupt 之后续）
-2. **不要 try/except 包 interrupt()**（会破坏信号机制）
-3. **每个节点最多调用一次 interrupt()**（用 state 而不是 while 循环）
+2. **不要吞掉中断信号**：普通业务异常处理不能拦下运行时的 `GraphInterrupt`。
+3. **同一任务内中断按出现顺序匹配**：一个节点可含多次 `interrupt()`；重入时不能跳过或重排先前的调用。见 [1.0.10 源码与反例](../../course/index.html#harness-resume--interrupt)。
 4. **interrupt 之前的所有代码会重跑**（所以不要在前面写不可重入的副作用）
 5. **payload 必须 JSON-serializable**（否则无法 checkpoint）
 6. **thread_id 是持久游标**（生产环境用稳定 ID，不能随机）
 
-**反模式示例（要避免）**：
+**同节点重复询问**：如果每次重入的问题与次序都稳定，下例可用于输入校验；不要在循环前缀执行不可重入的写操作。
 ```python
-# ❌ 错误：while 循环里反复调用 interrupt
-def bad_node(state):
+def collect_answer(state):
     while True:
-        answer = interrupt("Question?")  # 每次 resume 都会重跑整个 while
+        answer = interrupt("Question?")  # 重入会按顺序取得先前的回答
         if is_valid(answer):
             return {"answer": answer}
-        # 错误！这样会指数级重跑之前的代码
 ```
 
-**正确模式：state + 条件边**：
+**另一种做法：state + 条件边**：
 ```python
 # ✓ 正确：用 state 保存上一次的 question，conditional edge 循环
 def get_age_node(state: FormState):
@@ -822,8 +820,8 @@ def save_feedback(feedback: HumanFeedback):
 | 规则 | 说明 | 错误示例 | 正确示例 |
 |------|------|----------|----------|
 | **节点重跑** | resume 时节点从开头跑 | 假设 `interrupt` 之后接着跑 | 把副作用放在 interrupt 之后 |
-| **不要 try/except** | try/except 会吞掉 interrupt 信号 | `try: interrupt() except: ...` | 正常 call，不 try |
-| **每节点一次** | 节点只能调一次 `interrupt()` | `while True: interrupt()` | state + conditional edge |
+| **信号传播** | 不要吞掉运行时中断 | 用宽泛的异常处理把中断当普通错误 | 捕获具体业务异常，让中断传播 |
+| **中断顺序** | 同一任务可以有多个中断，恢复值按次序配对 | 重入时跳过或重排已出现的询问 | 保持次序，或拆成节点 |
 | **可重入** | interrupt 之前代码会重跑 | 写 `if redis.setnx(): interrupt()` | 写幂等逻辑 |
 | **JSON-serializable** | payload 必须能 JSON 序列化 | 传 `datetime` 对象 | 传 `datetime.isoformat()` 字符串 |
 | **thread_id 稳定** | 生产用稳定 ID | `thread_id = uuid4()` | 用用户 ID + session ID |
@@ -836,7 +834,7 @@ def save_feedback(feedback: HumanFeedback):
   → Approval / Interrupt / Oversight / Confidence-based。L0 查天气（无 HITL）→ L1 写文件（Oversight）→ L2 改 DB（Approval）→ L3 支付（Approval + 二次确认）→ L4 部署（Multi-party）→ L5 法律医疗（Mandatory review）。
 
 - **Q：LangGraph 的 interrupt 怎么用？6 大铁律？**
-  → 显式调 `interrupt(payload)`，然后用 `Command(resume=...)` resume。铁律：① 节点重跑 ② 不要 try/except ③ 每节点一次 ④ 可重入 ⑤ JSON-serializable ⑥ thread_id 稳定。
+  → 使用 checkpointer 和同一 `thread_id`，用 `Command(resume=...)` 送回决定。节点从头重入；不要吞掉中断信号，多次中断须保持次序；中断前逻辑可重入，载荷可序列化。批准之后的外部写也要有单独的去重/对账契约。
 
 - **Q：LangGraph vs OpenAI Agents SDK 的 HITL 区别？**
   → LangGraph：显式 `interrupt()`，需自己管 checkpointer。OpenAI：声明式 `needs_approval`，内置 `RunState` 持久化 + sticky decision + 嵌套 agent approval。OpenAI 更"声明式"，LangGraph 更"灵活"。

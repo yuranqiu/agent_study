@@ -1,0 +1,5 @@
+{
+  "notice": {"source_id": "course-books", "first_draft_days": 14},
+  "revise": {"source_id": "general-books", "first_draft_days": 45},
+  "missing": {"source_id": "e-books", "first_draft_days": 7}
+}

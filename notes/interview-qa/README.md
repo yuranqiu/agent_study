@@ -1,14 +1,14 @@
 # Interview QA · 面试题总览
 
-> 来源：Navedphysicist/100-Agentic-AI-Interview-Questions + SihaoLiu/vibe-agentic-interview-notes
+> 先做[站内逐单元自测](../../course/index.html#tool-loop--quiz)，再查[完整面试资料导航](../../course/index.html#resources)（22 份）。下面是历年整理的复习提示，来源包括 Navedphysicist/100-Agentic-AI-Interview-Questions 与 SihaoLiu/vibe-agentic-interview-notes；不是招聘方题库。旧供应商接口、示例范围和题数以文件内容及当前文档为准。
 
 ---
 
 ## 文件清单
 
-|| 文件 | 内容 | 篇幅 |
+| 文件 | 内容 | 篇幅 |
 |------|------|------|
-| `agent-core.md` | Agent 核心概念：基础 / ReAct / Tool Use / Memory / Planning / Multi-Agent / 设计模式 | ~150 题 |
+| [agent-core.md](agent-core.md) | Agent 核心概念：基础 / ReAct / Tool Use / Memory / Planning / Multi-Agent / 设计模式 | ~150 题 |
 | `frameworks.md` | 框架篇：LangChain / CrewAI / AutoGen / MCP / smolagents / Dify | ~80 题 |
 | `coding-agent.md` | Coding Agent 进阶（Claude Code / Codex）：背景知识 / 细节梳理 / 工作流 / 系统设计 / 概念哲学 | ~38 题 |
 | `memory-frameworks.md` | Memory 框架：mem0 / Letta / khoj 对比，架构设计题 | 🆕 ~30 题 |
@@ -54,7 +54,7 @@
 问：什么是 ReAct？
 答：推理 + 行动交替的范式
 追问：和 Function Calling 的区别？
-答：FC 是直接调 tool，ReAct 中间插入推理和观察
+答：Function Calling 是模型向宿主建议某项工具的接口，可以用于实现 ReAct；ReAct 是行动和观察影响后续决策的多步范式。
 追问：ReAct 在什么场景下比 CoT 好？
 答：需要外部知识、避免幻觉的场景
 追问：手写一个 ReAct Agent 的核心循环
@@ -88,7 +88,8 @@
 
 | 资源 | 文件 |
 |------|------|
-| U42 面试真题与学习顺序 | `notes/concept-notes/U42-InterviewGuide.md` |
+| U42 校招练习与项目证据 | [U42 · 校招面试](../concept-notes/U42-InterviewGuide.md) |
+| 项目自测 | [Phase 1 · 从 trace 到项目讲解](../../roadmap/phase-1-fundamentals.md#4-独立扩展并验收) |
 
 ---
 

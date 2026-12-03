@@ -1,0 +1,54 @@
+{
+  "phases": [
+    {"id":"p1","title":"基础与工具循环","outcome":"能用一条 trace 说明证据、调用、回答与终止。","project":"react-agent","lab":"tool-loop","lessons":[
+      {"id":"tool-loop","units":["U6","U5"],"requires":[]},
+      {"id":"language-model","units":["U1","U-DL"],"requires":["tool-loop"]},
+      {"id":"prompting","units":["U3","U31"],"requires":["language-model","tool-loop"]},
+      {"id":"eval-basics","units":["U10","U12"],"requires":["tool-loop"]}
+    ]},
+    {"id":"p2","title":"检索与上下文","outcome":"能分别验证搜到的证据、回答和拒答。","project":"rag-assistant","lab":"retrieval","lessons":[
+      {"id":"retrieval","units":["U2","U4"],"requires":["tool-loop","eval-basics"]},
+      {"id":"retrieval-scale","units":["U15","U16","U19"],"requires":["retrieval"]},
+      {"id":"memory","units":["U8","U11"],"requires":["language-model","retrieval"]},
+      {"id":"context","units":["U22","U38"],"requires":["memory","prompting"]}
+    ]},
+    {"id":"p3","title":"多角色协作与协议","outcome":"能设计可检查的交接，让坏稿返工或停止。","project":"multi-agent","lab":"collaboration","lessons":[
+      {"id":"collaboration","units":["U9","U37"],"requires":["retrieval","prompting"]},
+      {"id":"protocols","units":["U13","U36"],"requires":["tool-loop","collaboration"]},
+      {"id":"verification","units":["U40"],"requires":["eval-basics","collaboration"]}
+    ]},
+    {"id":"p4","title":"GUI 与受控执行","outcome":"能在动作前重查观察、目标与确认状态。","project":"gui-agent","lab":"gui","lessons":[
+      {"id":"gui","units":["U17","U25"],"requires":["tool-loop","verification"]},
+      {"id":"runtime","units":["U20","U23"],"requires":["tool-loop","context","gui"]},
+      {"id":"skills","units":["U26"],"requires":["runtime"]},
+      {"id":"safe-actions","units":["U18","U34","U39"],"requires":["prompting","gui","runtime"]}
+    ]},
+    {"id":"p5","title":"推理与成本","outcome":"能对照工具证据解释投票、预算和质量。","project":"reasoning-tools","lab":"reasoning","lessons":[
+      {"id":"reasoning","units":["U7","U24"],"requires":["tool-loop","eval-basics"]},
+      {"id":"inference","units":["U28"],"requires":["language-model","reasoning"]},
+      {"id":"dspy","units":["U14"],"requires":["prompting","retrieval","eval-basics"]},
+      {"id":"training","units":["U30","U32"],"requires":["language-model","prompting","retrieval","reasoning"]}
+    ]},
+    {"id":"p6","title":"长任务与交付","outcome":"能让任务暂停、获批、恢复并用独立证据验收。","project":"long-running","lab":"long-loop","lessons":[
+      {"id":"long-loop","units":["U21"],"requires":["collaboration","verification","safe-actions"]},
+      {"id":"goals","units":["U27"],"requires":["long-loop","eval-basics"]},
+      {"id":"approvals","units":["U33"],"requires":["long-loop","safe-actions"]},
+      {"id":"deployment","units":["U29","U35"],"requires":["inference","approvals","verification"]},
+      {"id":"portfolio","units":["U41","U42"],"requires":["goals","deployment"]},
+      {"id":"capstone","units":[],"requires":["retrieval","collaboration","reasoning","approvals","portfolio"]}
+    ]}
+  ],
+  "resources": [
+    {"id":"career-reading","title":"求职路线与开源项目导读","note":"这些是本次新增的阅读资料，不是新训练或部署的作品。","links":[["岗位职责、能力、课程与可核验证据","course/GAPS.md"],["按方向挑一对开源项目","course/PROJECTS.md"],["一方原始资料卡（Markdown）","course/READINGS.md"]]},
+    {"id":"papers","title":"论文导读与原文","note":"本地阅读卡给出问题、实验边界和读后自测；外部论文不参与站内判题。","links":[
+      ["六篇论文阅读卡","notes/paper-notes/reading-cards.md"],
+      ["全部论文索引","paper-notes-index.md"]
+    ]},
+    {"id":"practice","title":"本地 Python 与自测","note":"浏览器实验使用限定教学数据。实现、命令与项目测试请到对应说明中运行。","links":[
+      ["P1–P6 项目总览","projects/README.md"],
+      ["Phase 1 · 命令行起步","roadmap/phase-1-fundamentals.md"],
+      ["综合任务工作单","course/lessons/capstone.md"],
+      ["阶段与知识点完整映射","course/MAPPING.md"]
+    ]}
+  ]
+}

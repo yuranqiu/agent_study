@@ -1,9 +1,9 @@
-# U42 · 面试真题与学习顺序（校招向 Agent 工程岗指南）
+# U42 · 校招练习与项目证据
 
-> **核心问题**：校招 Agent 工程岗怎么高效准备？41 个单元的学习顺序怎么排？真实面试会问什么、怎么答？
+> **核心问题**：校招 Agent 工程岗怎么高效准备？如何按依赖学习、整理项目证据并练习追问？
 > **预计学时**：贯穿整个学习周期
-> **对应 Phase**：Phase 2-5（所有阶段都需要）
-> **状态**：跨单元整合（综合所有 41 单元 + interview-qa 资料）
+> **对应 Phase**：跨 P1–P6
+> **状态**：跨单元整合。完整 43 单元及先修以[正式课程覆盖映射](../../course/MAPPING.md)为准；本文是面试复习材料。
 
 ---
 
@@ -37,9 +37,9 @@
 
 ---
 
-## 2. 41 单元学习顺序（Dependency Graph）
+## 2. 面试复习主题（选读）
 
-**核心原则**：**基础先于高级，依赖先于应用**。
+**核心原则**：先跑 trace 和回归，再做概念与追问复习。下方四块是面试复习的可选主题，不是完整单元覆盖或课程先修图；正式课序见[六阶段课文](../../course/index.html)与[覆盖映射](../../course/MAPPING.md)。 [Phase 1 · 命令行起步](../../roadmap/phase-1-fundamentals.md) · [P1 · 校图书馆借阅规则助手](../../projects/react-agent/README.md)
 
 ### 2.1 学习阶段划分
 
@@ -114,7 +114,9 @@ U21/U23/U41 ──────────────────────�
 
 ---
 
-## 3. 真实面试真题（按主题分类）
+## 3. 面试练习题（按主题分类）
+
+下文是按常见题型整理的示例，不是雇主题库或对面试流程的保证。
 
 ### 3.1 LLM 基础（5-10 题）
 
@@ -297,11 +299,12 @@ R：内部使用率 80% / 平均查询时间 < 2s / 月省 40 小时
 
 ### 5.1 阶段 1 完成检验（基础）
 
-- [ ] 能解释 Transformer attention 机制
-- [ ] 能列出 5 种 LLM 采样参数（temperature / top_p / top_k / max_tokens / stop）
-- [ ] 能手写 ReAct 循环
-- [ ] 能用 Pydantic 验证 LLM 输出
-- [ ] 能用 LangChain 跑通基础 RAG
+- [ ] 能解释 Transformer attention 和 `temperature`、`top_p` 的作用
+- [ ] 能手写 ReAct 循环，回填工具结果并限制模型调用轮次
+- [ ] 能用同一项目演示有证据、缺资料和多候选时的三种行为
+- [ ] 能独立扩展一条规则，保存改动前后的 trace 与回归结果
+
+完成本地主线后，可以继续练习 Pydantic 结构校验和 LangChain RAG。 [Phase 1 · 本地与外部练习](../../roadmap/phase-1-fundamentals.md)
 
 ### 5.2 阶段 2 完成检验（核心）
 
@@ -481,7 +484,9 @@ R：内部使用率 80% / 平均查询时间 < 2s / 月省 40 小时
 
 ---
 
-## 9. 校招 Agent 工程岗 简历模板
+## 9. 校招 Agent 工程岗简历模板
+
+把方括号内容替换成自己验证过的记录。只写实际使用的版本、样本分母、测试方法和运行环境。
 
 ```markdown
 # 你的名字
@@ -494,26 +499,17 @@ R：内部使用率 80% / 平均查询时间 < 2s / 月省 40 小时
 
 ## 项目经验
 
-### 1. 企业 RAG 知识助手 (P2)
-**时间**：2026.05 - 2026.07
-**技术栈**：LangChain + Chroma + GPT-4o-mini + bge-reranker
+### 1. 教学知识库助手 (P2)
+- [语料范围与检索方法]；[复跑命令与首位命中分母]
+- [缺资料案例及预期拒答]；[实测失败与尚待验证项]
 
-- 设计 Hybrid 检索（向量 + BM25）架构，平均查询延迟 < 2s
-- 用 RAGAS 评估 faithfulness 0.87，answer relevancy 0.83
-- 部署 200+ 员工使用，月省 40 小时
+### 2. 多角色审校流程 (P3)
+- [角色交接字段、返工预算和停止条件]
+- [一稿与两稿的不同结果、trace 和对应测试]
 
-### 2. Multi-Agent 自动化研究系统 (P3)
-**时间**：2026.07 - 2026.08
-**技术栈**：LangGraph + Claude 3.5 + MCP
-
-- 实现 Planner / Researcher / Writer / Reviewer 4 个 agent 协作
-- 用 LangGraph interrupt + Command(resume) 实现 HITL
-- 自动完成深度研究报告，平均 30 分钟 / 报告，质量超过单 agent baseline 35%
-
-### 3. ReAct 智能体原型 (P1)
-**时间**：2026.04 - 2026.05
-- 手写 150 行 ReAct 循环，支持 3 个 tool（搜索 / 计算 / 文件）
-- 加 trace log + streaming 输出 + unit test
+### 3. 借阅规则工具助手 (P1)
+- [检索、读规则和计算的实际轨迹及来源]
+- [没有资料时的停止条件和回归结果]
 
 ## 技能
 - **语言**：Python / TypeScript / SQL
@@ -529,15 +525,15 @@ R：内部使用率 80% / 平均查询时间 < 2s / 月省 40 小时
 
 ## 10. 与本仓库其他单元的关系
 
-U42 是**跨单元整合**单元，覆盖所有 41 个单元 + interview-qa 资料库。
+U42 用于整理个人复习路径与项目证据。各课的知识单元和练习依据见课程覆盖映射。
 
 详见每个章节对应的单元：
-- §2 学习顺序 → 所有 41 单元
-- §3 真实面试题 → U1-U40 各单元
+- §2 面试复习主题 → 完整 43 单元及依赖见课程覆盖映射
+- §3 按主题练习 → 对应概念课和面试资料
 - §6 必读论文 Top 30 → 各单元的"必读材料"部分
 - §7 行为面试 → U26 / U33 / U41
 
 ---
 
 *最后更新：2026-06-30 新增 U42（面试真题与学习顺序）*
-*来源：[datawhale/extra-chapter 面试题总结](https://github.com/datawhalechina/hello-agents/blob/main/Extra-Chapter/Extra01-面试问题总结.md) + 41 单元核心内容综合 + [Anthropic Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) + [OpenAI Agents SDK HITL](https://openai.github.io/openai-agents-python/human_in_the_loop/) + [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) + 30+ arxiv 论文*
+*来源：[datawhale/extra-chapter 面试题总结](https://github.com/datawhalechina/hello-agents/blob/main/Extra-Chapter/Extra01-面试问题总结.md) + 仓库概念单元与项目的综合复习 + [Anthropic Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) + [OpenAI Agents SDK HITL](https://openai.github.io/openai-agents-python/human_in_the_loop/) + [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) + 30+ arxiv 论文*

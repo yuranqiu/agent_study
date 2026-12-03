@@ -4,43 +4,9 @@
 
 ---
 
-## 笔记目录
+## 本地阅读卡
 
-### 大模型基础
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
-
-### Agent 架构
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
-
-### Planning & Reasoning
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
-
-### Memory & Knowledge
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
-
-### Multi-Agent
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
-
-### Evaluation & Safety
-
-| 论文 | 核心贡献 | 笔记 |
-|------|----------|------|
-| (暂无笔记) | | |
+[从六篇论文开始](notes/paper-notes/reading-cards.md)：Attention、RAG、ReAct、SeeClick、Self-Consistency、SWE-bench。每张卡都有原文、方法、不能外推的边界和一道可用本地项目回答的问题；下方是更多延伸资源。
 
 ---
 
@@ -76,13 +42,13 @@
 ### 系统设计
 
 7. **DSPy** (Khattab et al., 2023) - 声明式 LLM 编程
-8. **LangChain** (Anthropic, 2023) - LLM 应用框架
-9. **AutoGen** (Microsoft, 2023) - 多 Agent 协作框架
+8. **LangChain** - 可参考 [LangChain 官方文档](https://docs.langchain.com/)，这是框架文档而非 Anthropic 论文
+9. **AutoGen** (Wu et al., 2023) - [多 Agent 协作框架论文](https://arxiv.org/abs/2308.08155)
 
 
 ## 必读论文 Top 30（按主题分类）
 
-> 来源：业界共识 + 100-Agentic-AI-Interview-Questions + 本仓库 41 单元引用
+> 来源：业界共识 + 100-Agentic-AI-Interview-Questions + 本仓库概念单元引用
 
 ### 大模型基础（必读 5 篇）
 

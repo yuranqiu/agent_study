@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="description" content="Agent Harness 专精：从借阅登记读懂执行循环、恢复、规划与任务评测，对读 Claude Code 与 Pi；保留原大模型、RAG、微调和推理课程。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231a536d'/%3E%3Cpath d='M8 22l7-12 7 12m-11-4h8m5-7h2m-1-1v2' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>大模型求职研读课</title>
+  <style>
+@@STYLES@@
+  </style>
+</head>
+<body>
+  <a class="skip" id="skip-link" href="#main">跳到正文</a>
+  <header class="top">
+    <div class="gutter top-inner">
+      <a class="brand" href="#home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="currentColor"/><path d="M8 22l7-12 7 12m-11-4h8m5-7h2m-1-1v2" fill="none" stroke="var(--on-brand)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>大模型求职研读课<small>课程手册 / AGENT STUDY</small></span>
+      </a>
+      <nav class="top-nav" aria-label="全站导航">
+        <a href="#home" id="home-link">课程首页</a>
+        <a href="#projects" id="projects-link">项目精读</a>
+        <a href="#review" id="review-link">进度与错题<span id="review-count" hidden></span></a>
+        <a href="#resources" id="resources-link">参考资料</a>
+      </nav>
+    </div>
+  </header>
+  <div class="gutter"><p class="preview-note" id="preview-note" hidden></p></div>
+  <div class="gutter workspace">
+    <aside class="navigator" aria-label="课程导航">
+      <div class="navigator-header">
+        <button class="button quiet toc-toggle" type="button" id="toc-toggle" aria-expanded="false" aria-controls="phase-list">阶段目录</button>
+        <p class="nav-label">课程目录</p>
+        <div class="search-box" role="search">
+          <label for="search">搜索课程</label>
+          <div class="search-field">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            <input id="search" type="search" placeholder="课名、项目、U / M 编号" autocomplete="off" aria-describedby="search-count">
+          </div>
+        </div>
+      </div>
+      <div id="results" hidden><p id="search-count" class="caption" role="status"></p><ol id="search-items" class="search-items"></ol></div>
+      <nav id="phase-list" class="phase-list" aria-label="阶段与课节"></nav>
+    </aside>
+    <main id="main" tabindex="-1" aria-label="课程内容">
+      <noscript><p class="feedback" data-tone="warn">课程需启用 JavaScript 才能显示正文和离线交互；也可在仓库的 course/lessons/ 读取原文。</p></noscript>
+    </main>
+    <aside class="rail" id="rail" aria-label="本课导航"></aside>
+  </div>
+  <footer class="gutter site-foot"><span>大模型求职研读课</span><span>借阅案例使用虚构教学数据 · 站内练习不会调用外部模型</span></footer>
+  <script type="application/json" id="course-data">@@DATA@@</script>
+  <script>
+'use strict';
+@@SCRIPTS@@
+  </script>
+</body>
+</html>

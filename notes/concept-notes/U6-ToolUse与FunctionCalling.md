@@ -2,7 +2,9 @@
 
 > **核心问题**：模型怎么调用外部工具？
 > **预计学时**：5h
-> **对应 Phase**：Phase 2
+> **对应 Phase** · [Phase 1 · 基础夯实](../../roadmap/phase-1-fundamentals.md)
+>
+> **动手入口** · 用校图书馆借阅规则助手观察工具的注册、调度和结果回填。 [P1 · 校图书馆借阅规则助手](../../projects/react-agent/README.md)
 
 ---
 
@@ -63,6 +65,8 @@
 }
 ```
 
+上面的 OpenAI 定义用于 Chat Completions。Responses API 使用展开的工具定义和输入项格式。使用哪种 API，就按该 API 的文档传递调用 ID 和回填结果。
+
 ### 核心异同
 
 | 方面 | OpenAI | Claude |
@@ -101,7 +105,7 @@ Action Input: {"city": "北京"}
 Observation: 晴，22°C
 ```
 
-顺序由 LLM 的推理决定（Thought 中会说明依赖关系）。
+顺序依赖由运行循环体现。运行时先回填 `search` 的观察，模型下一轮看到证据后才能选择 `get_weather` 的参数。
 
 ---
 
@@ -170,89 +174,23 @@ results = await asyncio.gather(
 
 ## 5. 实战：实现多 Tool 链路
 
-```python
-import json
-import openai
+在仓库根目录运行下面的命令，观察查找候选、读取规则和计算天数的三次调用。
 
-client = openai.OpenAI()
-
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "查询城市天气",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {"type": "string"}
-                },
-                "required": ["city"]
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "search",
-            "description": "搜索引擎",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string"}
-                },
-                "required": ["query"]
-            }
-        }
-    }
-]
-
-def execute_tool(name: str, args: dict) -> str:
-    if name == "get_weather":
-        db = {"北京": "晴 22°C", "上海": "多云 25°C"}
-        return db.get(args["city"], "未找到")
-    elif name == "search":
-        return f"关于「{args['query']}」的搜索结果..."
-    return "未知工具"
-
-def run(question: str, max_turns=10):
-    messages = [
-        {"role": "system", "content": (
-            "你是一个 Tool Agent。格式：\n"
-            "Thought: ...\n"
-            "Action: tool_name\n"
-            "Action Input: {...}\n"
-            "Observation: ...\n"
-            "Final Answer: ..."
-        )},
-        {"role": "user", "content": question}
-    ]
-
-    for _ in range(max_turns):
-        resp = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=messages,
-            tools=tools,
-            tool_choice="auto",
-        )
-        msg = resp.choices[0].message
-        messages.append(msg)
-
-        if not msg.tool_calls:
-            print(f"Final: {msg.content}")
-            break
-
-        for call in msg.tool_calls:
-            args = json.loads(call.function.arguments)
-            result = execute_tool(call.function.name, args)
-            messages.append({
-                "role": "tool",
-                "tool_call_id": call.id,
-                "content": result
-            })
-
-run("北京天气怎么样？上海呢？")
+```bash
+python3 -B projects/react-agent/agent.py --trace
 ```
+
+模型发出 `tool_calls` 后，运行时解析 `function.arguments` 中的 JSON，校验参数，再从注册表找实际执行函数。每个结果需要作为 `role: "tool"` 的消息回填，`tool_call_id` 必须与原调用相同。例如读规则的下一条消息可以是：
+
+```json
+{
+  "role": "tool",
+  "tool_call_id": "call_2",
+  "content": "{\"ok\": true, \"data\": {\"id\": \"general-books\", \"loan_days\": 30, \"renewal_days\": 15}}"
+}
+```
+
+下一轮模型能看到这条消息，才有 `add_days` 的两个参数。试着预测 `--max-turns 2` 会停在哪，再运行验证。在线版使用同一份工具定义和消息历史、经 SDK 发送 Chat Completions 请求。 [运行循环与工具注册](../../projects/react-agent/agent.py) · [可选接入真实模型](../../projects/react-agent/README.md#可选接入真实模型)
 
 ---
 
@@ -267,10 +205,10 @@ run("北京天气怎么样？上海呢？")
 
 ## 练习清单
 
-- [ ] 定义 3 个 Tool（天气、搜索、计算器）的完整 JSON Schema
-- [ ] 用 OpenAI API 实现一个多 Tool 调用的完整链路
-- [ ] 实现并行调用两个没有依赖的 Tool（asyncio.gather）
-- [ ] 观察模型在什么场景下选择不调用 Tool
+- [ ] 整理本地项目三个工具的 JSON Schema，预测哪类错误参数会被拒绝
+- [ ] 运行 `--trace`，核对每次回填的 `tool_call_id` 和下一步输入
+- [ ] 观察资料不足时为何只需要检索，无关问题为何可以跳过工具
+- [ ] 可选：接入 OpenAI API，再用 `asyncio.gather` 练习调度两个无依赖的工具
 
 ---
 
@@ -299,21 +237,15 @@ run("北京天气怎么样？上海呢？")
 当多个 Tool 之间**没有依赖**时，可以让 LLM 一次返回多个 tool_call，并行执行：
 
 ```python
-# OpenAI 原生支持并行 tool call
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=messages,
-    tools=tools,
-)
-msg = response.choices[0].message
+import asyncio
 
-# msg.tool_calls 可能包含多个调用
-if msg.tool_calls:
-    # 用 asyncio 并行执行
-    results = await asyncio.gather(*[
-        execute_tool(tc.function.name, json.loads(tc.function.arguments))
-        for tc in msg.tool_calls
-    ])
+
+# execute_tool 是由调用方传入的同步执行器，负责参数校验与工具调度
+async def execute_independent_calls(tool_calls, execute_tool):
+    return await asyncio.gather(*(
+        asyncio.to_thread(execute_tool, call.function.name, call.function.arguments)
+        for call in tool_calls
+    ))
 ```
 
 **适用场景**：同时查多个城市的天气 / 同时搜索多个关键词 / 批量文件操作
