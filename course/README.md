@@ -1,8 +1,10 @@
 # 大模型求职研读课 · 维护说明
 
-**Agent Harness 专精第一课：[谁真正执行了一次登记？](index.html#harness-runner)** · [Claude Code 客户端](index.html#harness-claude-code) · [Pi coding agent](index.html#harness-pi) · [补丁怎样算解决 · SWE-bench](index.html#harness-swe-bench) · [专精路线与毕业自查](GAPS.md)
+**先学：[Agent / LLM 必会与面试自查](index.html#home--interview)** · **按需补：[通用基本功五题诊断](index.html#home--foundations)**（[README 版与答案](../README.md#按薄弱项选课)）。前者四组先口述、后展开速答，后者按薄弱项补读；两条均可直接手推，不设项目运行要求。
 
-[首页](index.html) · [上游项目导读](PROJECTS.md) · [岗位对照](GAPS.md) · [原始资料卡](READINGS.md) · [完整单文件](offline.html)。专精课只读源码与原理，不加载外部项目代码，不执行训练或评测。P1–P6 是原有的借阅实验。
+**深读：Agent Harness 专精第一课：[谁真正执行了一次登记？](index.html#harness-runner)** · [Claude Code 客户端](index.html#harness-claude-code) · [Pi coding agent](index.html#harness-pi) · [补丁怎样算解决 · SWE-bench](index.html#harness-swe-bench) · [专精路线与毕业自查](GAPS.md)
+
+[首页](index.html) · [原有面试资料索引](../notes/interview-qa/README.md) · [上游项目导读](PROJECTS.md) · [岗位对照](GAPS.md) · [原始资料卡](READINGS.md) · [完整单文件](offline.html)。专精课只读源码与原理，不加载外部项目代码，不执行训练或评测。P1–P6 是原有的借阅实验。
 
 学习者直接打开 [index.html](index.html)，或在仓库根目录运行 `python3 -B course/serve.py` 后访问 <http://127.0.0.1:8765/course/>。只需启用 JavaScript；课文、练习、六个实验均不发出 API 请求。站点本地记录上次明确打开的课/小节、已读标记和每题最后核对的选项。不自动把阅读视为通过，不采集个人资料。没有可用浏览器存储时，本次会话仍能做题和回看错题。
 
@@ -11,9 +13,9 @@
 | 文件 | 职责 |
 | --- | --- |
 | `catalog.json` | 原六阶段顺序、先修、U 单元和 P 项目的教学路径 |
-| `career.json` + `sources.json` | M1–M4 与专精 H1 的先修/串读、已有关联笔记、上游版本及精读范围；同源生成 READINGS.md |
-| `lessons/*.md` | 网页主线原稿，首行为 `# 标题`，接一段导语；用 `## 小节 {#稳定-id}`；正文支持段落、列表、代码围栏、行内代码和粗体，不解析原始 HTML 或执行代码 |
-| `lessons/*.questions.json` | 原 P 课 45 题、M 课 28 题、H1 专精 16 题；题干、正确选项索引、每个选项的解释、回看的小节 |
+| `career.json` + `sources.json` | M1–M4、H1 专精、I1 面试自查与 F1 基本功的串读、已有笔记和核对过的一方原文；同源生成 READINGS.md |
+| `lessons/*.md` | 课堂原稿，首行为 `# 标题`，接一段导语；用 `## 小节 {#稳定-id}`；正文支持段落、列表、代码围栏、行内代码和粗体，不解析原始 HTML 或执行代码。I1 对应题卡小节首段用 `先答：`，后续速答和追问在网页里默认折叠 |
+| `lessons/*.questions.json` | 原 P 课 45 题、M 课 28 题、H1 专精 16 题；I1 新增 9 题、F1 新增 13 题。I1 的 `readback` 额外指定每张题卡回读的旧课小节；F1 每课首题用于首页选课诊断 |
 | `../roadmap/_meta.json` | 原概念笔记及延伸工具/面试资料的 U 编号映射，非站内学习进度 |
 | `../projects/` | Python 项目、教学资源与真正回归；本地网页引用少量固定 fixtures，P2 由构建脚本调用项目检索器生成候选排名 |
 | `src/` | 页面模板/UI、声明式正文渲染、实验状态转移与控件 |
@@ -29,7 +31,7 @@
 python3 -B course/build.py --content-only --preview course/offline.html
 ```
 
-这会生成正式站、内容映射、阅读卡及完整单文件。两版都有 48 课、89 题和六个原有借阅实验，旧课与进度键沿用；不自动联网。单文件里可以离线查课，对专精来源另有自选的一方原文链接。`--preview` 若超出内嵌限额会明确提示，不静默裁掉新课。使用原版实时 P2 fixtures 的常规模式仍保留为维护选项。
+这会生成正式站、内容映射、阅读卡及完整单文件。两版都有 **57 课、111 题**和六个原有借阅实验，旧课深链和进度键沿用。单文件不自动联网，可离线阅读、展开速答、做题和回读；所链接的一方原文另需网络。`--preview` 若超出 512,000 B 内嵌限额会明确提示，不静默裁课。使用原版实时 P2 fixtures 的常规模式仍保留为维护选项。
 
 ## 原 25 课的历史验收记录
 

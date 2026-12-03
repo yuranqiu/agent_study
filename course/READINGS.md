@@ -1,6 +1,6 @@
 # 一方资料与源码阅读卡
 
-由 `sources.json` 生成；查阅日期 2026-12-02。只列具体读到的范围；方法与限制是课程的中文解读，不是译本、实验记录或招聘统计。
+由 `sources.json` 生成；上轮查阅 2026-12-02，通用基本功原文查阅 2026-12-03。只列具体读到的范围；方法与限制是课程的中文解读，不是译本、实验记录或招聘统计。
 
 推荐：[Agent Harness 专精第一课](index.html#harness-runner) · [Claude Code](index.html#harness-claude-code) / [Pi](index.html#harness-pi) 对读。其他路线：[检索应用](index.html#track-app) · [算法/微调](index.html#track-model) · [推理](index.html#track-serving)。
 
@@ -18,7 +18,7 @@
 
 原文：[Runner.run · 预算、交接、返回](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/src/agents/run.py#L167-L285) · [作者的简短输入 · tools.py](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/examples/basic/tools.py#L14-L29) · [_run_single_turn · 输入与响应解释](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/src/agents/run.py#L755-L850) · [_run_impl · 分派顺序与默认终止](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/src/agents/_run_impl.py#L246-L364) · [普通函数分类、调用与配对](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/src/agents/_run_impl.py#L496-L600) · [ItemHelpers · 保留 call_id](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/src/agents/items.py#L296-L304) · [随版本文档 · The agent loop](https://github.com/openai/openai-agents-python/blob/204bec1b8b183d6164381f22803171349b2edef0/docs/running_agents.md#the-agent-loop)
 
-相关课：[Agent Harness 专精第一课：谁真正执行了一次登记？](index.html#harness-runner)
+相关课：[Agent Harness 专精第一课：谁真正执行了一次登记？](index.html#harness-runner) · [Agent 必会①：谁决定下一步，谁有权真的执行？](index.html#core-loop)
 
 ## LangGraph · interrupt 怎样取得恢复值
 
@@ -34,7 +34,7 @@
 
 原文：[types.interrupt · 从示例到返回/抛出分支](https://github.com/langchain-ai/langgraph/blob/cdda595e6e9d7d0f47f3ca92012fb8f1c45c1cad/libs/langgraph/langgraph/types.py#L420-L543) · [Pregel · 接入恢复命令](https://github.com/langchain-ai/langgraph/blob/cdda595e6e9d7d0f47f3ca92012fb8f1c45c1cad/libs/langgraph/langgraph/pregel/_loop.py#L639-L667) · [官方 Interrupts · Resuming interrupts 与副作用](https://docs.langchain.com/oss/python/langgraph/interrupts) · [官方 Persistence · 检查点和线程](https://docs.langchain.com/oss/python/langgraph/persistence)
 
-相关课：[LangGraph：回执没落盘，恢复哪一步？](index.html#harness-resume)
+相关课：[LangGraph：回执没落盘，恢复哪一步？](index.html#harness-resume) · [Agent 必会①：谁决定下一步，谁有权真的执行？](index.html#core-loop)
 
 ## Claude Code · Claude Agent SDK 客户端与 CLI 的边界
 
@@ -82,7 +82,7 @@ Agent 算法原论文 · Shunyu Yao 等 · ICLR 2023 · arXiv:2210.03629
 
 原文：[原论文 · 图 1 与 §2](https://arxiv.org/pdf/2210.03629) · [作者项目页](https://react-lm.github.io/)
 
-相关课：[同一笔续借，什么时候值得改计划？](index.html#harness-planning)
+相关课：[同一笔续借，什么时候值得改计划？](index.html#harness-planning) · [Agent 必会①：谁决定下一步，谁有权真的执行？](index.html#core-loop)
 
 ## ReWOO · 先写证据依赖，再取证求解
 
@@ -114,7 +114,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[Env · 重置、分派与 calculate_reward](https://github.com/sierra-research/tau-bench/blob/a8f3cf53cc689005eed8cd6436124be36ebdc3c9/tau_bench/envs/base.py#L59-L149) · [两道只改备选偏好的零售任务](https://github.com/sierra-research/tau-bench/blob/a8f3cf53cc689005eed8cd6436124be36ebdc3c9/tau_bench/envs/retail/tasks.py#L3-L46) · [按任务与 trial 区分完整会话](https://github.com/sierra-research/tau-bench/blob/a8f3cf53cc689005eed8cd6436124be36ebdc3c9/run.py#L33-L73) · [原论文 · §3 交互、Reward 与 Metrics](https://arxiv.org/html/2406.12045#S3)
 
-相关课：[τ-bench：什么才算办成一次？](index.html#harness-eval)
+相关课：[τ-bench：什么才算办成一次？](index.html#harness-eval) · [Agent 必会②：同一个错答，四种不同归因](index.html#core-eval)
 
 ## SWE-bench · 从候选 diff 到实例判分与整轮报告
 
@@ -146,7 +146,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[2.5 自动微分（选 PyTorch 标签）](https://zh.d2l.ai/chapter_preliminaries/autograd.html) · [4.4 模型选择、欠拟合和过拟合](https://zh.d2l.ai/chapter_multilayer-perceptrons/underfit-overfit.html)
 
-相关课：[从一行预测算出梯度](index.html#tensor-grad) · [先划分事件，再评价模型](index.html#split-baseline)
+相关课：[从一行预测算出梯度](index.html#tensor-grad) · [先划分事件，再评价模型](index.html#split-baseline) · [概率、统计与 ML：先写分母，再回答赢了多少](index.html#basics-stats)
 
 ## Automatic Differentiation with torch.autograd
 
@@ -178,7 +178,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[第 6 章 §5 中文原稿](https://github.com/huggingface/course/blob/main/chapters/zh-CN/chapter6/5.mdx)
 
-相关课：[一个句子怎样变成训练目标](index.html#token-loss)
+相关课：[一个句子怎样变成训练目标](index.html#token-loss) · [LLM 必会①：一条消息怎样变成下一词预测？](index.html#core-token)
 
 ## CS336: Language Modeling from Scratch
 
@@ -210,7 +210,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[原论文 PDF · §3](https://arxiv.org/pdf/1706.03762v7)
 
-相关课：[实现一个看不到未来的注意力头](index.html#causal-block) · [读 LLMs-from-scratch：四个 token 到下一词 logits](index.html#guide-gpt)
+相关课：[实现一个看不到未来的注意力头](index.html#causal-block) · [读 LLMs-from-scratch：四个 token 到下一词 logits](index.html#guide-gpt) · [LLM 必会①：一条消息怎样变成下一词预测？](index.html#core-token)
 
 ## LoRA: Low-Rank Adaptation of Large Language Models
 
@@ -226,7 +226,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[PDF · §4.1 Low-Rank-Parameterized Update Matrices](https://arxiv.org/pdf/2106.09685v2)
 
-相关课：[微调前先分清目标、权重和内存](index.html#adapt-rank) · [读 PEFT：冻结的层仍参与前向](index.html#guide-peft) · [模型算法与微调：先讲通一个训练样本](index.html#track-model)
+相关课：[微调前先分清目标、权重和内存](index.html#adapt-rank) · [读 PEFT：冻结的层仍参与前向](index.html#guide-peft) · [模型算法与微调：先讲通一个训练样本](index.html#track-model) · [LLM 必会②：别把缓存、补资料和训练混为一谈](index.html#core-serving)
 
 ## QLoRA: Efficient Finetuning of Quantized LLMs
 
@@ -290,7 +290,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[PDF · §4 及 §6 实验条件](https://arxiv.org/pdf/2309.06180v1)
 
-相关课：[首 token 为什么慢，缓存怎么算](index.html#serving-budget) · [选读 vLLM：一次生成为什么要维护块表](index.html#guide-vllm) · [推理工程：先定义延迟，再谈优化](index.html#track-serving)
+相关课：[首 token 为什么慢，缓存怎么算](index.html#serving-budget) · [选读 vLLM：一次生成为什么要维护块表](index.html#guide-vllm) · [推理工程：先定义延迟，再谈优化](index.html#track-serving) · [LLM 必会②：别把缓存、补资料和训练混为一谈](index.html#core-serving)
 
 ## BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models
 
@@ -322,7 +322,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[C1 实际脚本 · 从 markdown_path 到 llm.invoke](https://github.com/datawhalechina/all-in-rag/blob/df20779771cedf72f74f2c2d83a8a706fe23a605/code/C1/01_langchain_example.py) · [四步构建 RAG · 中文](https://github.com/datawhalechina/all-in-rag/blob/df20779771cedf72f74f2c2d83a8a706fe23a605/docs/chapter1/03_get_start_rag.md) · [第 6 章 · 系统评估](https://github.com/datawhalechina/all-in-rag/blob/df20779771cedf72f74f2c2d83a8a706fe23a605/docs/chapter6/18_system_evaluation.md) · [上游中文总目录](https://github.com/datawhalechina/all-in-rag/blob/df20779771cedf72f74f2c2d83a8a706fe23a605/README.md)
 
-相关课：[读 All-in-RAG：候选片段去了哪里](index.html#guide-rag) · [应用与 Agent：先能指出证据丢在哪](index.html#track-app)
+相关课：[读 All-in-RAG：候选片段去了哪里](index.html#guide-rag) · [应用与 Agent：先能指出证据丢在哪](index.html#track-app) · [LLM 必会②：别把缓存、补资料和训练混为一谈](index.html#core-serving) · [Agent 必会②：同一个错答，四种不同归因](index.html#core-eval)
 
 ## BEIR · GenericDataLoader 与 EvaluateRetrieval
 
@@ -338,7 +338,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[真实 q1 和 qrels · 自定义样例](https://github.com/beir-cellar/beir/blob/ef83d29307061c65d04b035b4f4e7c18bd8374af/examples/retrieval/evaluation/custom/evaluate_custom_dataset.py) · [BM25 评测样例](https://github.com/beir-cellar/beir/blob/ef83d29307061c65d04b035b4f4e7c18bd8374af/examples/retrieval/evaluation/lexical/evaluate_bm25.py) · [读取 split 的代码](https://github.com/beir-cellar/beir/blob/ef83d29307061c65d04b035b4f4e7c18bd8374af/beir/datasets/data_loader.py) · [评测器与分母](https://github.com/beir-cellar/beir/blob/ef83d29307061c65d04b035b4f4e7c18bd8374af/beir/retrieval/evaluation.py)
 
-相关课：[读 BEIR：同样召回，为什么排序不同](index.html#guide-beir) · [应用与 Agent：先能指出证据丢在哪](index.html#track-app) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof)
+相关课：[读 BEIR：同样召回，为什么排序不同](index.html#guide-beir) · [应用与 Agent：先能指出证据丢在哪](index.html#track-app) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof) · [Agent 必会②：同一个错答，四种不同归因](index.html#core-eval)
 
 ## Build a Large Language Model (From Scratch) · Chapters 2–4
 
@@ -354,7 +354,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[第 2 章 · GPTDatasetV1](https://github.com/rasbt/LLMs-from-scratch/blob/f03d8e8feab1afdd9ac303e3e5c4a9d0dd6397ee/ch02/01_main-chapter-code/ch02.ipynb) · [第 3 章 · CausalAttention / MultiHeadAttention](https://github.com/rasbt/LLMs-from-scratch/blob/f03d8e8feab1afdd9ac303e3e5c4a9d0dd6397ee/ch03/01_main-chapter-code/ch03.ipynb) · [第 4 章 · 示例输入及作者保存的输出](https://github.com/rasbt/LLMs-from-scratch/blob/f03d8e8feab1afdd9ac303e3e5c4a9d0dd6397ee/ch04/01_main-chapter-code/ch04.ipynb) · [汇总源码 · GPTModel.forward 与生成](https://github.com/rasbt/LLMs-from-scratch/blob/f03d8e8feab1afdd9ac303e3e5c4a9d0dd6397ee/ch04/01_main-chapter-code/gpt.py#L185-L230)
 
-相关课：[一个句子怎样变成训练目标](index.html#token-loss) · [实现一个看不到未来的注意力头](index.html#causal-block) · [读 LLMs-from-scratch：四个 token 到下一词 logits](index.html#guide-gpt) · [模型算法与微调：先讲通一个训练样本](index.html#track-model) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof)
+相关课：[一个句子怎样变成训练目标](index.html#token-loss) · [实现一个看不到未来的注意力头](index.html#causal-block) · [读 LLMs-from-scratch：四个 token 到下一词 logits](index.html#guide-gpt) · [模型算法与微调：先讲通一个训练样本](index.html#track-model) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof) · [LLM 必会①：一条消息怎样变成下一词预测？](index.html#core-token)
 
 ## PEFT · Quicktour / LoRA Linear
 
@@ -370,7 +370,7 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 
 原文：[Quicktour · Train 与 Inference](https://github.com/huggingface/peft/blob/v0.14.0/docs/source/quicktour.md) · [LoraConfig · 层选择/秩/bias](https://github.com/huggingface/peft/blob/v0.14.0/src/peft/tuners/lora/config.py) · [Linear.forward 的分支](https://github.com/huggingface/peft/blob/v0.14.0/src/peft/tuners/lora/layer.py#L597-L640) · [LoRA 指南 · 初始化和变体](https://github.com/huggingface/peft/blob/v0.14.0/docs/source/developer_guides/lora.md)
 
-相关课：[微调前先分清目标、权重和内存](index.html#adapt-rank) · [读 PEFT：冻结的层仍参与前向](index.html#guide-peft) · [模型算法与微调：先讲通一个训练样本](index.html#track-model) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof)
+相关课：[微调前先分清目标、权重和内存](index.html#adapt-rank) · [读 PEFT：冻结的层仍参与前向](index.html#guide-peft) · [模型算法与微调：先讲通一个训练样本](index.html#track-model) · [把一次源码阅读讲成可追问的面试回答](index.html#interview-proof) · [LLM 必会②：别把缓存、补资料和训练混为一谈](index.html#core-serving)
 
 ## vLLM · 离线推理、调度与块管理
 
@@ -435,3 +435,147 @@ Agent 算法原论文 · Binfeng Xu 等 · 2023 · arXiv:2305.18323
 原文：[百度一方职位正文](https://talent.baidu.com/jobs/detail/GRADUATE/d34cbaff-ddab-41ba-b043-5f8529fec40e)
 
 相关课：[推理工程：先定义延迟，再谈优化](index.html#track-serving)
+
+## Python asyncio · 谁驱动协程，谁收到取消
+
+标准库文档 · Python 文档维护者 · Python 3.12 · 查阅 2026-12-03
+
+**核对范围**：Coroutines、Creating Tasks、Task Cancellation、Running Tasks Concurrently、Eager Task Factory 的相关段；未运行代码。
+
+**读法与方法**：分开协程对象、调度的 Task 和等待者，再沿默认 gather 的普通异常及 Task 的取消路径往外走。
+
+**成立条件/局限**：裸调用不等于调度；eager task factory 可改变开始时序。取消需要参与者配合，不能依此推断已经提交的业务效果。
+
+**自拟追问**：失败的是一路查询，不是整个事件循环。另一个任务还会做什么？
+
+原文：[Coroutines / Creating Tasks](https://docs.python.org/3.12/library/asyncio-task.html#coroutines) · [Task Cancellation 与 TaskGroup](https://docs.python.org/3.12/library/asyncio-task.html#task-cancellation) · [Running Tasks Concurrently · asyncio.gather](https://docs.python.org/3.12/library/asyncio-task.html#running-tasks-concurrently) · [Eager Task Factory · 时序变化条件](https://docs.python.org/3.12/library/asyncio-task.html#eager-task-factory)
+
+相关课：[Python / TS 读码：调用、等待和取消不是同一件事](index.html#basics-runtime)
+
+## MDN / TypeScript Handbook · 调用返回 Promise 之后
+
+Web 文档与语言手册 · MDN Web Docs 与 TypeScript 文档维护者 · 英文在线版 · 查阅 2026-12-03
+
+**核对范围**：async function 的 Description，await 的控制流段，Promise.all 的返回值与拒绝，AbortController.abort 的方法与参数，TS 的 Promise 返回类型。
+
+**读法与方法**：先画出调用至首个 await 的同步前缀，再跟下一段继续、聚合拒绝与能向具体操作发送的取消信号。
+
+**成立条件/局限**：Promise<T> 是类型标注，不提供取消机制。AbortController 只影响支持信号的操作，不能撤销远程提交。
+
+**自拟追问**：await 一个已经兑现的 Promise，会不会立即打印它后面的那一行？
+
+原文：[MDN async function · Description](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function#description) · [MDN await · Control flow effects of await](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#control_flow_effects_of_await) · [MDN Promise.all · Description](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all#description) · [MDN AbortController.abort · Syntax 与 Parameters](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort#syntax) · [TS Handbook · Functions Which Return Promises](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#functions-which-return-promises)
+
+相关课：[Python / TS 读码：调用、等待和取消不是同一件事](index.html#basics-runtime)
+
+## 从查重键到 ready 队列：散列、堆与拓扑序
+
+开放教材与标准库文档 · Pat Morin；Sedgewick / Wayne 的 Algorithms, 4th edition 教学站；Python 文档维护者 · Open Data Structures Python 版 · Algorithms, 4th ed. · Python 3.12；查阅 2026-12-03
+
+**核对范围**：散列表 §5.1 ChainedHashTable 的期望成本；deque 的端点与 list.pop(0) 成本对比；heapq 的堆顶及同优先级条目；TopologicalX 的队列式算法和复杂度说明。
+
+**读法与方法**：先说明哈希的假设，再区分入度决定的可运行资格和队列/堆决定的先后。
+
+**成立条件/局限**：链式散列表是分析范例，不是 CPython dict 的实现说明。拓扑顺序不安排现实的失败、并发额度或人工批准。
+
+**自拟追问**：优先级最高的节点有未完成前驱；要改堆键还是先保持它未就绪？
+
+原文：[Open Data Structures §5.1 · ChainedHashTable](https://opendatastructures.org/ods-python/5_1_ChainedHashTable_Hashin.html) · [Python collections.deque · 端点操作](https://docs.python.org/3.12/library/collections.html#collections.deque) · [Python heapq · Priority Queue Implementation Notes](https://docs.python.org/3.12/library/heapq.html#priority-queue-implementation-notes) · [Princeton Algorithms · TopologicalX 类说明](https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/TopologicalX.html)
+
+相关课：[数据结构与复杂度：先定键、再定谁可以先做](index.html#basics-structures)
+
+## Python subprocess · 区分没启动与已退出
+
+标准库文档 · Python 文档维护者 · Python 3.12 · 查阅 2026-12-03
+
+**核对范围**：Using the subprocess Module 中 run 的输入/捕获与 CompletedProcess.returncode；Exceptions 中启动错误和退出失败。
+
+**读法与方法**：先区分创建子进程的异常与已运行程序的退出码，再对照 stdin、stdout、stderr 及协议校验。
+
+**成立条件/局限**：stderr 不等于失败，exit 0 不认证业务结果；shell 与不经过 shell 的启动边界不同。
+
+**自拟追问**：如果错误是启动指定解释器失败，还会有目标程序的退出状态吗？
+
+原文：[Using the subprocess Module · run 和标准流](https://docs.python.org/3.12/library/subprocess.html#using-the-subprocess-module) · [CompletedProcess.returncode](https://docs.python.org/3.12/library/subprocess.html#subprocess.CompletedProcess.returncode) · [Exceptions · 启动和非零退出](https://docs.python.org/3.12/library/subprocess.html#exceptions)
+
+相关课：[OS、网络与调试：日志排除了哪一层？](index.html#basics-system)
+
+## RFC 9110 / Resource Timing · 客户端看见了哪一跳
+
+协议规范 · IETF HTTP 工作组；W3C Web Performance 工作组 · RFC 9110（2022-06）· W3C Resource Timing Level 2；查阅 2026-12-03
+
+**核对范围**：RFC 9110 §3.3、§4.2.2、§9.2.2、§15.6.5；Resource Timing 的 DNS、请求与响应时间字段。
+
+**读法与方法**：标清一次请求的对端和阶段；区分客户端未收到应答、已经收到网关的 504，以及独立的业务回执。
+
+**成立条件/局限**：资源计时不是业务审计；复用连接、其他 HTTP 版本或代理会改变可见阶段。幂等指请求的预期效果，不保证只收一条响应。
+
+**自拟追问**：已收到 504 时，为什么还可能在权威登记表里查到一笔？
+
+原文：[RFC 9110 §3.3 · Connections, Clients, and Servers](https://www.rfc-editor.org/rfc/rfc9110.html#section-3.3) · [RFC 9110 §4.2.2 · https URI Scheme](https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2) · [RFC 9110 §9.2.2 · Idempotent Methods](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) · [RFC 9110 §15.6.5 · 504 Gateway Timeout](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.5) · [W3C Resource Timing · 从 domainLookupStart 对照后续字段](https://www.w3.org/TR/resource-timing-2/#dom-performanceresourcetiming-domainlookupstart)
+
+相关课：[OS、网络与调试：日志排除了哪一层？](index.html#basics-system)
+
+## Pro Git / pip · 源码快照与依赖锁定都要看
+
+一方手册 · Scott Chacon 与 Ben Straub；PyPA pip 维护者 · Pro Git 2nd ed. 在线版 · pip stable 文档；查阅 2026-12-03
+
+**核对范围**：Pro Git The Three States、Fetching and Pulling/Pushing to Your Remotes；pip Repeatable Installs 的固定版本与哈希检查。
+
+**读法与方法**：对照工作树、暂存、HEAD 与远端的快照，再另外问解释器、平台和依赖有没有固定。
+
+**成立条件/局限**：锁定依赖不锁输入、硬件或服务版本；这里只教学，不对任何实际远端操作。
+
+**自拟追问**：两台机器同一提交，只有一台导入失败，要什么版本和日志才可定位？
+
+原文：[Pro Git · The Three States](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F#_the_three_states) · [Pro Git · Working with Remotes](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes#_fetching_and_pulling) · [pip · Pinning the package versions](https://pip.pypa.io/en/stable/topics/repeatable-installs/#pinning-the-package-versions) · [pip · Hash-checking](https://pip.pypa.io/en/stable/topics/repeatable-installs/#hash-checking)
+
+相关课：[OS、网络与调试：日志排除了哪一层？](index.html#basics-system)
+
+## PostgreSQL · 联接与聚合不等于写入去重
+
+数据库官方教程与参考 · PostgreSQL Global Development Group · PostgreSQL 18 文档 · 查阅 2026-12-03
+
+**核对范围**：教程 §2.6 联接、§2.7 聚合、§3.4 事务；参考 §9.21 的 COUNT 两种签名与 §5.5.3 唯一约束。
+
+**读法与方法**：先展开联接行，标出补 NULL 的一行，再按组分别数行、非空键和不同业务键；另看写入事务的作用域。
+
+**成立条件/局限**：普通唯一约束默认把多个 NULL 看作不同值；事务与唯一约束不自动覆盖外部服务或保证端到端恰好一次。
+
+**自拟追问**：要留下无事件任务同时只数 reply，过滤应放在 ON 还是 WHERE？
+
+原文：[§2.6 · Joins Between Tables](https://www.postgresql.org/docs/18/tutorial-join.html) · [§2.7 · Aggregate Functions（GROUP BY、WHERE、HAVING）](https://www.postgresql.org/docs/18/tutorial-agg.html) · [§9.21 · Aggregate Functions（COUNT）](https://www.postgresql.org/docs/18/functions-aggregate.html) · [§3.4 · Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) · [§5.5.3 · Unique Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS)
+
+相关课：[数据与 SQL：一行、一次调用和一项任务怎么数？](index.html#basics-sql)
+
+## scikit-learn · 先问精确率、召回率各数谁
+
+开源库用户指南 · scikit-learn 维护者 · 稳定版 User Guide · 查阅 2026-12-03
+
+**核对范围**：Model evaluation 中 Balanced accuracy score 的不均衡说明、Precision, recall and F-measures 的定义与阈值口径；未调用指标库。
+
+**读法与方法**：先画真实值×预测值的小表，写出各条件分母并报告类别数；不要用一个全体均值遮少数类。
+
+**成立条件/局限**：在没有预测正例时精确率的数学分母是 0；实现的回退值不是新观测，课堂不规定生产阈值。
+
+**自拟追问**：准确率降了但找回更多紧急工单，怎样按错过与误报的代价选择？
+
+原文：[Model evaluation · Precision, recall and F-measures](https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures) · [Model evaluation · Balanced accuracy score](https://scikit-learn.org/stable/modules/model_evaluation.html#balanced-accuracy-score)
+
+相关课：[概率、统计与 ML：先写分母，再回答赢了多少](index.html#basics-stats)
+
+## NIST / statsmodels · 同题配对只看分歧方向
+
+统计方法与软件参考 · NIST Dataplot；statsmodels 维护者 · NIST McNemar Test · statsmodels 稳定版文档；查阅 2026-12-03
+
+**核对范围**：NIST Dataplot 的成对二值列联表与分歧计数；statsmodels mcnemar 的 exact 参数、精确二项统计量与原假设。
+
+**读法与方法**：一个任务一对结果，先报告同对、同错、仅 A 对和仅 B 对；小例只用等概率方向手推双侧尾概率。
+
+**成立条件/局限**：准确率之差不是推广保证；原假设下的尾概率不是原假设为真的概率。同来源或重复任务需保留分组。
+
+**自拟追问**：两版总体答对数不变，改变共同答对数后，分歧对数还相同吗？
+
+原文：[NIST Dataplot · McNemar Test（paired binomial）](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/mcnemar.htm) · [statsmodels.mcnemar · 2×2 表与 exact 参数](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html)
+
+相关课：[概率、统计与 ML：先写分母，再回答赢了多少](index.html#basics-stats)

@@ -1,6 +1,15 @@
 # Interview QA · 面试题总览
 
-> 先做[站内逐单元自测](../../course/index.html#tool-loop--quiz)，再查[完整面试资料导航](../../course/index.html#resources)（22 份）。下面是历年整理的复习提示，来源包括 Navedphysicist/100-Agentic-AI-Interview-Questions 与 SihaoLiu/vibe-agentic-interview-notes；不是招聘方题库。旧供应商接口、示例范围和题数以文件内容及当前文档为准。
+> 先做[Agent / LLM 必会与面试自查](../../course/index.html#home--interview)（[离线单文件](../../course/offline.html#home--interview)）。选一组先口述 30–60 秒，再展开速答和条件变化；做完交互题点「回看正文」，再按卡片的回读链接补一节。自拟题不代表公司真题或频率。
+
+| 先说得出什么 | 站内速答与自测 | 原有资料继续读 |
+| --- | --- | --- |
+| 输入的 token 预算如何分，训练为何不偷看 | [预算与因果遮罩](../../course/index.html#core-token) · [自测](../../course/index.html#core-token--quiz) | [Agent 核心基础篇](agent-core.md#一基础概念篇)的 tokenization 问 |
+| 缓存中间量不是答案，何时检索、何时调整训练 | [KV、SFT/LoRA、RAG](../../course/index.html#core-serving) · [自测](../../course/index.html#core-serving--quiz) | [推理问答](inference-qa.md) §一–二 · [RAG 选型](rag-qa.md#六方案选型) |
+| 工具请求不等于执行，改了版本不能沿用批准 | [控制权、记忆状态、权限与恢复](../../course/index.html#core-loop) · [自测](../../course/index.html#core-loop--quiz) | [Agent 核心](agent-core.md) §二–四 · [上下文问答](context-harness-qa.md) §四 |
+| 一条错答的第一个故障与一个指标的分母 | [归因、成功率、成本与稳定性](../../course/index.html#core-eval) · [自测](../../course/index.html#core-eval--quiz) | [RAG 失败模式](rag-qa.md#七失败模式与排查) · [评估问答](agent-eval.md) §一–三 |
+
+卡在读代码、日志、SQL 或统计？按[通用基本功五题](../../course/index.html#home--foundations)只补薄弱项。已有[完整面试资料导航](../../course/index.html#resources)可查对应 U 单元。下列历年整理的复习提示来源包括 Navedphysicist/100-Agentic-AI-Interview-Questions 与 SihaoLiu/vibe-agentic-interview-notes，并非招聘方题库；旧供应商接口、示例范围和题数以文件及当前文档为准。
 
 ---
 
@@ -38,13 +47,11 @@
 2. **能写出最小可运行的代码吗？**（不是背，是理解后能实现）
 3. **在真实项目里哪个场景会用到？**（关联自己的项目经验）
 
-### 学习优先级
+### 学习优先级（课程建议，不是出题统计）
 
-```
-高频必背：ReAct 四步循环 / Function Calling 格式 / Tool Definition 字段
-理解即可：ToT / Reflexion / Generative Agents 论文细节
-扩展视野：Coding Agent 篇的开放思辨题（系统设计/哲学）
-```
+1. 先会解释 token、注意力与这轮看到的上下文，以及模型提议、宿主执行、独立验证分别是谁的职责。
+2. 再按方向深入：应用看检索和失败归因，模型方向看目标与数据，推理方向看缓存与计时口径。
+3. 想读 coding agent 的系统设计，再进入 [Agent Harness 专精](../../course/index.html#harness-runner) 对照具体实现。
 
 ---
 

@@ -85,7 +85,9 @@ function referenceList(items) {
 }
 
 function renderToc() {
-  const phasesInMenu = [...course.phases.filter(p => p.id === 'h1'), ...course.phases.filter(p => !p.project && p.id !== 'h1'), ...course.phases.filter(p => p.project)];
+  const priority = ['i1', 'h1'];
+  const phasesInMenu = [...priority.map(id => phases.get(id)).filter(Boolean),
+    ...course.phases.filter(p => !p.project && !priority.includes(p.id)), ...course.phases.filter(p => p.project)];
   $('#phase-list').replaceChildren(...phasesInMenu.map(phase => node('details', {class: 'phase', 'data-phase': phase.id},
     node('summary', {}, node('span', {class: 'phase-code'}, phase.id.toUpperCase()), phase.title,
       node('span', {class: 'phase-count', 'data-count-for': phase.id, title: '已通过课数 / 本阶段课数'})),
@@ -281,6 +283,17 @@ function renderLinks(lesson, phase) {
     }));
 }
 
+function renderLessonSection(lesson, section) {
+  const q = lesson.questions.find(q => q.readback && q.section === section.id);
+  const blocks = section.blocks.map(renderBlock);
+  const body = q ? [blocks[0], node('details', {class: 'lab-docs'},
+    node('summary', {}, '展开 30–60 秒速答、追问与误答'), node('div', {class: 'stack'}, blocks.slice(1))),
+    node('div', {class: 'related-links'}, jump(lesson, `q-${q.id}`, '做本题的交互变式'),
+      q.readback.map(([id, part, label]) => jump(lessons.get(id), part, `回读：${label}`)))] : blocks;
+  return node('section', {class: 'lesson-section', 'data-kind': section.id},
+    node('h2', {id: routeFor(lesson.id, section.id), tabindex: '-1'}, section.title), body);
+}
+
 function renderLesson(lesson) {
   const index = course.lessons.indexOf(lesson);
   const phase = phases.get(lesson.phase);
@@ -306,8 +319,7 @@ function renderLesson(lesson) {
     course.lessons[index + 1] ? jump(course.lessons[index + 1], null, [node('small', {}, '下一课 →'), course.lessons[index + 1].title]) :
       link('#review', [node('small', {}, '复盘 →'), '查看进度与错题']));
   return node('article', {class: 'sheet'}, head, node('p', {id: 'route-notice', class: 'caption', hidden: true}),
-    lesson.sections.map(s => node('section', {class: 'lesson-section', 'data-kind': s.id},
-      node('h2', {id: routeFor(lesson.id, s.id), tabindex: '-1'}, s.title), s.blocks.map(renderBlock))),
+    lesson.sections.map(s => renderLessonSection(lesson, s)),
     node('div', {class: 'page-actions lesson-section'}, reads, node('span', {class: 'caption', id: 'lesson-status', role: 'status'})),
     lesson.lab ? renderLab(lesson, phase) : null, renderQuiz(lesson), renderLinks(lesson, phase), navigation);
 }
@@ -374,6 +386,7 @@ function renderRail(route) {
 
 function readRoute() {
   const hash = location.hash.slice(1);
+  if (['home--interview', 'home--foundations'].includes(hash)) return {page: 'home', part: hash.slice('home--'.length), unknown: false};
   if (['review', 'resources', 'projects'].includes(hash)) return {page: hash};
   if (hash.startsWith('source-') && sourceById.has(hash.slice(7))) return {page: 'source', source: sourceById.get(hash.slice(7))};
   const parsed = lessonRoute(hash);
@@ -409,7 +422,7 @@ function navigate(moved) {
   document.title = screenTitle ? `${screenTitle} · 大模型求职研读课` : '大模型求职研读课';
   refreshProgress();
   const scrollToRoute = () => {
-    const target = document.getElementById(next.lesson ? routeFor(next.lesson.id, next.part) : next.source ? `source-${next.source.id}` : next.page);
+    const target = document.getElementById(next.source ? `source-${next.source.id}` : routeFor(next.lesson?.id ?? next.page, next.part));
     if (moved) target?.focus({preventScroll: true});
     if (next.part) target?.scrollIntoView({block: 'start'}); else window.scrollTo(0, 0);
   };

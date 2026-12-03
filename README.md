@@ -1,6 +1,42 @@
 # 大模型求职研读课
 
-**推荐：[Agent Harness 专精 · 谁真正执行了一次登记？](course/index.html#harness-runner)** · [中文课程首页](course/index.html) · [完整独立 HTML](course/offline.html) · [上游项目精读（Markdown）](course/PROJECTS.md) · [一方资料卡](course/READINGS.md) · [审阅前后与岗位路线](course/GAPS.md)
+**先做：[Agent / LLM 必会与面试自查](course/index.html#home--interview)** · [按薄弱项补通用基本功](#按薄弱项选课) · **[Agent Harness 专精 · 开始第一课](course/index.html#harness-runner)** · [中文课程首页](course/index.html) · [完整独立 HTML](course/offline.html) · [上游项目精读](course/PROJECTS.md) · [一方资料卡](course/READINGS.md)
+
+## Agent / LLM 必会与面试自查
+
+先选一组，**自己口述 30–60 秒，再展开速答、反例和换条件追问**；课后题按选项给解析并回链正文，每张题卡也直接链到已有深读小节。题目均为自拟，不代表公司真题或招聘频率。[原有面试资料索引](notes/interview-qa/README.md)仍用于按主题展开。只打开单文件时，从[离线面试自查](course/offline.html#home--interview)进入。
+
+| 适合先会到哪层 | 先讲哪一组 | 卡住后的回读 |
+| --- | --- | --- |
+| 共同基础 | [手推提示预算、token 和因果遮罩](course/index.html#core-token) | [模型如何读 token 与上下文](course/index.html#language-model--tokens) → [标签移位](course/index.html#token-loss--shift) → [注意力遮罩](course/index.html#causal-block--mask) |
+| 共同懂边界；模型/推理方向多算一步 | [Prefill、decode、KV；SFT/LoRA 与 RAG 怎么选](course/index.html#core-serving) | 延迟难讲 → [算 KV、计首 token](course/index.html#serving-budget--bytes)；选型难讲 → [低秩与检索边界](course/index.html#adapt-rank--diagnosis) |
+| Agent / 应用必会 | [工具调用、控制权、状态与批准](course/index.html#core-loop) | [四行工具轨迹](course/index.html#tool-loop--trace) → [压缩后保留什么](course/index.html#context--compaction) → [Runner](course/index.html#harness-runner) / [回执恢复](course/index.html#harness-resume--reconcile) |
+| Agent / 应用 / 评测必会 | [同一错答的四种归因，怎么算“更稳更便宜”](course/index.html#core-eval) | [原文、候选和真实提示](course/index.html#guide-rag--trace) → [任务级成功与稳定性](course/index.html#harness-eval--reliability) |
+
+## 按薄弱项选课
+
+[网页五题诊断](course/index.html#home--foundations) · [离线五题诊断](course/offline.html#home--foundations)。通用辅线以同一类阅览室预约贯穿；**不设 Agent 先修**，会独立解释、手推、换条件诊断就够。不需要五课全部修完，不要求读完原文、成为专家或跑项目。
+
+| 如果这题讲不清 | 补哪一课 | 接回哪里 |
+| --- | --- | --- |
+| `async` 函数一进来先印 B。外层只调用不 await，Python 与 TS 哪边已印？ | [读码、异常与取消](course/index.html#basics-runtime--order) | [Runner 的执行与回填](course/index.html#harness-runner--source-walk) |
+| D 要等 B、C，C 已完而 B 还在跑；D 优先级最高，能先跑吗？ | [字典、队列、堆与 DAG](course/index.html#basics-structures--ready) | [协作的依赖](course/index.html#collaboration--handoff) 或 [候选检索排序](course/index.html#retrieval-scale--diagnose) |
+| 已收到网关 HTTP 504，能否说请求没到网关、预约没生效？ | [进程、网络与工程自查](course/index.html#basics-system--network) | [Git 与依赖复现](course/index.html#basics-system--repro) → [部署的对账边界](course/index.html#deployment--architecture) |
+| A 有 2 次调用，各 2 个事件；B 没事件。LEFT JOIN 后有几行、几个事件、调用、任务？ | [联接、聚合与事务](course/index.html#basics-sql--grain) | [长任务的本地事务](course/index.html#long-loop--state) → [外部回执](course/index.html#harness-resume--reconcile) |
+| 100 项里只有 5 项紧急，全部报普通。准确率与紧急召回各是多少？ | [不均衡、成对比较和小样本](course/index.html#basics-stats--denominators) | [梯度](course/index.html#tensor-grad--gradient) → [划分](course/index.html#split-baseline--groups) → [交叉熵](course/index.html#token-loss--nll) 或 [任务比较](course/index.html#harness-eval--ablation) |
+
+<details>
+<summary>展开五道诊断的参考答案</summary>
+
+1. **仅 TS 已印 B**。JS 执行到首个 `await` 才让出；Python 裸调用先只返回协程对象。
+2. **不能跑 D**。等 B 也完成；优先级只在已就绪集合中选先后。
+3. **不能**。到网关的一跳已收到 HTTP 响应；上游可能已提交，需查权威业务回执。
+4. **5 行、4 事件、2 调用、2 任务**。B 占一行但右侧为 NULL，不计非空事件或调用。
+5. **95% 和 0%**。全体 95/100 对；真紧急的 0/5 被找到。由于从未预测紧急，紧急精确率的分母为 0。
+
+</details>
+
+## 深读：Agent Harness 专精
 
 原课已能教清工具回填、审批版本、上下文压缩与本地事务；专精要再回答：**外部已登记，本地却没回执，我凭什么决定是否重发？** 用同一笔虚构续借串起执行器、恢复、规划和任务评分。用同一句「只读 README，第一课在哪」对读 [Claude Code 的公开客户端](course/index.html#harness-claude-code) 与 [Pi 的核心循环](course/index.html#harness-pi)，再读 [SWE-bench：补丁怎样算解决](course/index.html#harness-swe-bench)，区分 Agent 交出的 diff 和独立评分。都只读真实项目、手推例子，不装环境、不代做项目。
 
@@ -20,7 +56,7 @@
 
 **求职收尾**：[毕业四问与回看](course/index.html#harness-swe-bench--graduation) · [3–5 分钟模拟讲解与简历模板](course/index.html#interview-proof)。署上上游版本，标明作者示例、自己的纸算与本人实际做过的事；不把读码写成任职、训练或性能成绩。
 
-上一版的 47 节 / 87 题与 6 个旧实验全部保留；本轮补一节 SWE-bench 和两道读记录的自拟题，共 48 节 / 89 题。[进度与错题](course/index.html#review)、旧课深链和进度键沿用。专精不需跑 P1–P6，也不需联网；另看一方原文才需网络。[内容映射](course/MAPPING.md) · [维护与重建](course/README.md) · [原版 Agent 课交付记录](course/DELIVERY.md)
+原 48 节、89 题和 6 个借阅实验均保留。本轮补 4 组 Agent / LLM 速答（9 道自测）和 5 节通用基本功（13 道自测），共 **57 节、111 题**。[进度与错题](course/index.html#review)、旧课深链和进度键沿用。速答、基本功和专精都不需跑 P1–P6，也不需联网；另看一方原文才需网络。[内容映射](course/MAPPING.md) · [维护与重建](course/README.md) · [原版 Agent 课交付记录](course/DELIVERY.md)
 
 如希望使用固定的本机来源记进度，可自行在仓库根目录运行 `python3 -B course/serve.py`，浏览器访问 <http://127.0.0.1:8765/course/>；无需本地服务也能打开 HTML，`file://` 的持久存储策略取决于浏览器。
 

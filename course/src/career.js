@@ -27,13 +27,47 @@ function relatedList(ids, title = '从这里接着读') {
     node('strong', {}, title), node('div', {class: 'related-links'}, ids.map(id => lessonEntry(id))));
 }
 
+function renderInterviewEntry() {
+  const groups = [
+    ['core-token', '共同必会', 'Token、预算与因果遮罩'],
+    ['core-serving', '共同懂边界 · 模型/推理加深', 'KV 缓存、SFT/LoRA 与 RAG'],
+    ['core-loop', '应用 / Agent 必会', '工具、循环、状态与权限'],
+    ['core-eval', '应用 / Agent / 评测必会', '错答归因、成本与稳定性'],
+  ];
+  return node('section', {class: 'resource-group'},
+    node('h2', {id: 'home--interview', tabindex: '-1'}, 'Agent / LLM 必会与面试自查'),
+    node('p', {}, '每组选一题，先自己讲 30–60 秒，再展开速答与换条件追问；用课后题核对，错在哪就回读哪个小节。题目为自拟，不是企业真题或招聘频率统计。'),
+    node('div', {class: 'track-grid'}, groups.map(([id, tag, topic]) => lessonEntry(id,
+      [node('small', {}, tag), node('strong', {}, topic)], {class: 'track-entry'}))),
+    node('div', {class: 'related-links'}, link('#home--foundations', '卡在编程、SQL 或统计？按薄弱项补通用基本功'),
+      lessonEntry('harness-runner', '能独立讲清？进入 Agent Harness 专精')));
+}
+
+function renderFoundationsEntry() {
+  return node('section', {class: 'resource-group'},
+    node('h2', {id: 'home--foundations', tabindex: '-1'}, '按薄弱项选课 · 通用基本功'),
+    node('p', {}, '选修，不设 Agent 先修。先用一条预约场景诊断，再选薄弱模块；能独立解释、手推并换条件诊断就可以回主线。这里展开答案不计进度，课内自测另记。'),
+    phases.get('f1').lessons.map(id => {
+      const lesson = lessons.get(id);
+      const [q] = lesson.questions;
+      const [answer, why] = q.options[q.answer];
+      return node('div', {}, lessonEntry(id),
+        node('details', {class: 'lab-docs'}, node('summary', {}, ...rich(q.prompt)),
+          node('p', {}, node('strong', {}, '答案：'), ...rich(answer)), node('p', {}, ...rich(why)),
+          node('div', {class: 'related-links'}, jump(lesson, q.section, '回读对应小节'), jump(lesson, 'quiz', '做交互自测'))));
+    }),
+    link('#home--interview', '← 回到 Agent / LLM 面试自查'));
+}
+
 function renderHome(unknown) {
   return node('article', {class: 'sheet landing'},
     pageHead(node('p', {class: 'eyebrow'}, '面向实习与应届 / 中文学习手册'), '大模型求职研读课', 'home',
-      '推荐从 Agent Harness 开始：模型建议登记，外部已经写入，回执却不见了。读源码定位谁该查状态，再比较何时值得重规划、怎样证明任务办成。',
+      '先把 Agent 和 LLM 的机制讲清：预算里少了一行证据，答案错在检索还是生成？能手推并解释边界后，再去 Agent Harness 专精追真实源码、恢复与评测。',
       unknown ? caption('没有找到这个课节或小节，已回到课程首页。') : null, resumeCard(),
-      node('div', {class: 'page-actions'}, lessonEntry('harness-runner', 'Agent Harness 专精 · 开始第一课', {class: 'button'}),
+      node('div', {class: 'page-actions'}, link('#home--interview', 'Agent / LLM 必会 · 面试自查', {class: 'button'}),
+        lessonEntry('harness-runner', 'Agent Harness 专精 · 开始第一课', {class: 'button secondary'}),
         lessonEntry('tensor-grad', '模型新手 · 一行梯度', {class: 'button secondary'}), link('#projects', '按项目选读', {class: 'button secondary'}))),
+    renderInterviewEntry(),
     node('section', {class: 'resource-group'}, node('h2', {}, '专精怎么读？'),
       node('p', {}, '偏系统：Runner → LangGraph 中断与回执 → τ-bench。偏算法：四轮账 → ReAct / ReWOO 同预算手推 → τ-bench。没有工具循环基础，只需先读原 P1 的观察回填。'),
       node('div', {class: 'related-links'}, jump(lessons.get('tool-loop'), 'trace', '补读四行工具轨迹'), lessonEntry('harness-resume', '系统 · 从哪一步恢复'), lessonEntry('harness-planning', '算法 · 何时值得改计划'), lessonEntry('harness-eval', '评测 · 什么算办成')),
@@ -46,6 +80,7 @@ function renderHome(unknown) {
       node('p', {}, '检索应用先读中文 All-in-RAG，BEIR 只作相关性排序对照；想弄懂模型本身，先读 Raschka 第 2–4 章。模型、微调和推理服务仍有独立路线。'),
       node('div', {class: 'related-links'}, ['guide-rag', 'guide-beir', 'guide-gpt'].map(id => lessonEntry(id))),
       link('#resources', `查看 ${course.sources.length} 张原始资料与岗位来源卡 →`)),
+    renderFoundationsEntry(),
     node('section', {class: 'resource-group'}, node('h2', {}, '已有学习记录或更想动手？'),
       node('p', {}, '旧课和六个借阅实验全部保留，原有已读/错题记录沿用。专精课只读上游、手推教学案例，不需要安装、训练或付费。'),
       node('div', {class: 'related-links'}, lessonEntry('tool-loop', '原 Agent 第一课'), jump(lessons.get('tool-loop'), 'lab', '已有浏览器实验'),

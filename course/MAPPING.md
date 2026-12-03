@@ -2,9 +2,9 @@
 
 由 `course/build.py` 从原 P1–P6 目录及新增 `career.json` 生成。
 
-11 阶段 / 48 节 / 43 个原 U 单元 / 44 个新学习检查点 / 89 题。
+13 阶段 / 57 节 / 43 个原 U 单元 / 66 个新学习检查点 / 111 题。
 
-[推荐：Agent Harness 专精](index.html#harness-runner) · [模型新手起点](index.html#tensor-grad) · [原始资料卡](READINGS.md) · [深度审阅与岗位路线](GAPS.md)
+[Agent / LLM 必会与面试自查](index.html#home--interview) · [按薄弱项补基本功](index.html#home--foundations) · [Agent Harness 专精](index.html#harness-runner) · [模型新手起点](index.html#tensor-grad) · [原始资料卡](READINGS.md) · [深度审阅与岗位路线](GAPS.md)
 
 ## P1 · 基础与工具循环
 
@@ -130,6 +130,29 @@
 | [同一笔续借，什么时候值得改计划？](index.html#harness-planning) | [react-policy](index.html#source-react-policy)、[rewoo-policy](index.html#source-rewoo-policy) | [Planning 与推理预算：让证据参与投票](index.html#reasoning) |
 | [τ-bench：什么才算办成一次？](index.html#harness-eval) | [tau-bench](index.html#source-tau-bench) | [Agent 评估：结果、轨迹和边界分别检查](index.html#eval-basics) |
 | [SWE-bench：怎样判定编码 Agent 的补丁解决了问题？](index.html#harness-swe-bench) | [swe-bench](index.html#source-swe-bench) | [读 Pi coding agent：一次 read 如何变成下一轮输入？](index.html#harness-pi)、[读 Claude Code：Python 客户端能看见哪半个循环？](index.html#harness-claude-code)、[τ-bench：什么才算办成一次？](index.html#harness-eval) |
+
+## I1 · Agent / LLM 必会与面试自查
+
+先用 30–60 秒口述机制，再手推一个变式；不会的回到旧课对应小节。自拟题，不是企业题库。 读正文与上游导读，无需运行或安装。
+
+| 网页课节 | 原笔记或阅读依据 | 先修（按需补读） |
+| --- | --- | --- |
+| [LLM 必会①：一条消息怎样变成下一词预测？](index.html#core-token) | [bpe](index.html#source-bpe)、[rasbt](index.html#source-rasbt)、[attention-paper](index.html#source-attention-paper) | 无 |
+| [LLM 必会②：别把缓存、补资料和训练混为一谈](index.html#core-serving) | [paged](index.html#source-paged)、[lora-paper](index.html#source-lora-paper)、[peft](index.html#source-peft)、[all-in-rag](index.html#source-all-in-rag) | 无 |
+| [Agent 必会①：谁决定下一步，谁有权真的执行？](index.html#core-loop) | [agents-runner](index.html#source-agents-runner)、[react-policy](index.html#source-react-policy)、[langgraph-resume](index.html#source-langgraph-resume) | 无 |
+| [Agent 必会②：同一个错答，四种不同归因](index.html#core-eval) | [all-in-rag](index.html#source-all-in-rag)、[beir-code](index.html#source-beir-code)、[tau-bench](index.html#source-tau-bench) | 无 |
+
+## F1 · 通用基本功 · 按薄弱项选读
+
+不设 Agent 先修。用预约记录手推读码、调度、系统、SQL 与统计；会换条件诊断就回主线。 读正文与上游导读，无需运行或安装。
+
+| 网页课节 | 原笔记或阅读依据 | 先修（按需补读） |
+| --- | --- | --- |
+| [Python / TS 读码：调用、等待和取消不是同一件事](index.html#basics-runtime) | [python-async-basics](index.html#source-python-async-basics)、[js-async-basics](index.html#source-js-async-basics) | 无 |
+| [数据结构与复杂度：先定键、再定谁可以先做](index.html#basics-structures) | [data-structure-basics](index.html#source-data-structure-basics) | 无 |
+| [OS、网络与调试：日志排除了哪一层？](index.html#basics-system) | [process-basics](index.html#source-process-basics)、[http-basics](index.html#source-http-basics)、[git-repro-basics](index.html#source-git-repro-basics) | 无 |
+| [数据与 SQL：一行、一次调用和一项任务怎么数？](index.html#basics-sql) | [postgres-basics](index.html#source-postgres-basics) | 无 |
+| [概率、统计与 ML：先写分母，再回答赢了多少](index.html#basics-stats) | [classification-basics](index.html#source-classification-basics)、[paired-basics](index.html#source-paired-basics)、[d2l](index.html#source-d2l) | 无 |
 
 ## 资源定位
 

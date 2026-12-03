@@ -187,6 +187,7 @@ def compile_course(content_only=False):
     for phase in phases:
         phase_id = phase['id']
         legacy = phase_id in LABS
+        unit_prefix = {'i1': 'I', 'f1': 'F'}.get(phase_id, 'M')
         details = None
         if legacy:
             project = f'projects/{phase["project"]}'
@@ -204,7 +205,7 @@ def compile_course(content_only=False):
             require(SLUG.fullmatch(id_) and "--" not in id_ and id_ not in seen_lessons | {"home", "review", "resources"},
                     f"无效/重复课程 ID: {id_}")
             require(set(lesson["requires"]) <= seen_lessons, f"{id_}: 先修课必须在前面")
-            valid = set(concepts) <= units.keys() if legacy else bool(concepts) and all(re.fullmatch(r'M\d{2}', u) for u in concepts)
+            valid = set(concepts) <= units.keys() if legacy else bool(concepts) and all(re.fullmatch(fr'{unit_prefix}\d{{2}}', u) for u in concepts)
             require(valid and len(set(concepts)) == len(concepts) and not seen_units.intersection(concepts), f'{id_}: 单元未知或重复')
             require(legacy or (lesson.get('sources') and set(lesson['sources']) <= source_ids), f'{id_}: 需关联原文')
             seen_units.update(concepts)
@@ -212,9 +213,15 @@ def compile_course(content_only=False):
             body = lesson_body(id_)
             expected = concepts or ["C-A", "C-B"]
             require([q["unit"] for q in questions[id_]] == expected, f"{id_}: 题库没有逐单元覆盖")
-            anchors = {section["id"] for section in body["sections"]}
+            sections = {section['id']: section['blocks'] for section in body['sections']}
+            if phase_id == 'i1':
+                require(len({q['section'] for q in questions[id_]}) == len(questions[id_]), f'{id_}: 每张题卡需有独立小节')
             for q in questions[id_]:
-                require(q["section"] in anchors and bool(q["prompt"].strip()), f"{id_}: 题目缺题干/正文锚点")
+                require(q["section"] in sections and bool(q["prompt"].strip()), f"{id_}: 题目缺题干/正文锚点")
+                if phase_id == 'i1':
+                    blocks = sections[q['section']]
+                    require(len(blocks) > 1 and blocks[0][0] == 'p' and blocks[0][1].startswith('先答：')
+                            and q.get('readback'), f'{id_}: 题卡需分开问题与答案，并关联深读小节')
                 require(0 <= q["answer"] < len(q["options"]) and len(q["options"]) >= 3, f"{id_}: 答案键无效")
                 require(all(len(o) == 2 and all(s.strip() for s in o) for o in q["options"]),
                         f"{id_}: 所有选项均需有解析")
@@ -230,6 +237,11 @@ def compile_course(content_only=False):
                             'questions': questions[id_], 'links': links})
     require(units.keys() <= seen_units, f'未覆盖原单元: {units.keys() - seen_units}')
     require(all(set(l['related']) <= seen_lessons for l in lessons), '有未编入课程的关联课节')
+    anchors = {l['id']: {s['id'] for s in l['sections']} for l in lessons}
+    for lesson in lessons:
+        for q in lesson['questions']:
+            for id_, section, title in q.get('readback', []):
+                require(title.strip() and section in anchors.get(id_, ()), f"{q['unit']}: 未编入的回读小节 {id_}--{section}")
     require(set().union(*(l.get('sources', []) for l in lessons)) == source_ids, '有未关联的来源卡')
     require({p.stem for p in (COURSE / "lessons").glob("*.md")} == seen_lessons, "存在未编入课程的课节")
     for group in catalog["resources"]:
@@ -265,7 +277,7 @@ def mapping(data):
              '', f'{len(data["phases"])} 阶段 / {len(by_id)} 节 / 43 个原 U 单元 / '
              f'{sum(len(l["units"]) for l in by_id.values() if l["phase"] not in LABS)} 个新学习检查点 / '
              f'{sum(len(l["questions"]) for l in by_id.values())} 题。',
-             '', '[推荐：Agent Harness 专精](index.html#harness-runner) · [模型新手起点](index.html#tensor-grad) · [原始资料卡](READINGS.md) · [深度审阅与岗位路线](GAPS.md)', '']
+             '', '[Agent / LLM 必会与面试自查](index.html#home--interview) · [按薄弱项补基本功](index.html#home--foundations) · [Agent Harness 专精](index.html#harness-runner) · [模型新手起点](index.html#tensor-grad) · [原始资料卡](READINGS.md) · [深度审阅与岗位路线](GAPS.md)', '']
     for phase in data['phases']:
         id_, project = phase['id'], phase['project']
         extras = (f' [Python 实操与自测](../{project["path"]}) · [浏览器实验](index.html#{phase["lab"]}--lab)'
@@ -285,7 +297,7 @@ def mapping(data):
 
 
 def readings(data):
-    lines = ['# 一方资料与源码阅读卡', '', '由 `sources.json` 生成；查阅日期 2026-12-02。只列具体读到的范围；方法与限制是课程的中文解读，不是译本、实验记录或招聘统计。',
+    lines = ['# 一方资料与源码阅读卡', '', '由 `sources.json` 生成；上轮查阅 2026-12-02，通用基本功原文查阅 2026-12-03。只列具体读到的范围；方法与限制是课程的中文解读，不是译本、实验记录或招聘统计。',
              '', '推荐：[Agent Harness 专精第一课](index.html#harness-runner) · [Claude Code](index.html#harness-claude-code) / [Pi](index.html#harness-pi) 对读。其他路线：[检索应用](index.html#track-app) · [算法/微调](index.html#track-model) · [推理](index.html#track-serving)。', '']
     for s in data['sources']:
         lessons = [l for l in data['lessons'] if s['id'] in l.get('sources', [])]

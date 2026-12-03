@@ -39,7 +39,7 @@
     ]}
   ],
   "resources": [
-    {"id":"career-reading","title":"求职路线与开源项目导读","note":"这些是本次新增的阅读资料，不是新训练或部署的作品。","links":[["岗位职责、能力、课程与可核验证据","course/GAPS.md"],["按方向挑一对开源项目","course/PROJECTS.md"],["一方原始资料卡（Markdown）","course/READINGS.md"]]},
+    {"id":"career-reading","title":"求职路线与开源项目导读","note":"这些是阅读资料，不是新训练或部署的作品。","links":[["原有面试题总览 · 按主题选读","notes/interview-qa/README.md"],["岗位职责、能力、课程与可核验证据","course/GAPS.md"],["按方向挑一对开源项目","course/PROJECTS.md"],["一方原始资料卡（Markdown）","course/READINGS.md"]]},
     {"id":"papers","title":"论文导读与原文","note":"本地阅读卡给出问题、实验边界和读后自测；外部论文不参与站内判题。","links":[
       ["六篇论文阅读卡","notes/paper-notes/reading-cards.md"],
       ["全部论文索引","paper-notes-index.md"]
